@@ -1,0 +1,323 @@
+/* Dashboard only: a quiet, document-first workspace. Editor and lab are unaffected. */
+@media screen {
+.directory-shell { --directory-accent:#286f63; --directory-border:#e1e7e5; --directory-muted:#64736e; background:#f7f9f9!important; }
+.directory-shell { overflow-x:clip; }
+.directory-shell .sidebar { background:#fff; padding:22px 16px 16px; border-right:1px solid var(--directory-border); }
+.directory-shell .sidebar-brand { padding:0 10px; margin-bottom:32px; }
+.directory-shell .sidebar .nav-label { color:#75837d; margin:0 12px 9px; font-size:10px; letter-spacing:.06em; }
+.directory-shell .sidebar .nav-item { min-height:42px; border-radius:7px; color:#40554e; font-size:13px; }
+.directory-shell .sidebar .nav-item.active { background:#e7f1ed; color:#246c5f; }
+.directory-shell .sidebar .nav-item:last-child { border-top:0; margin-top:17px; padding-top:9px; }
+.directory-shell .sidebar-bottom { margin-top:auto; }
+.directory-shell .sidebar .user-profile { min-width:0; }
+.directory-shell .sidebar .user-profile>div { min-width:0; }
+.directory-shell .sidebar .user-profile small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.directory-shell .main-column>.topbar { background:#fff; height:56px; padding-inline:28px; }
+.directory-shell .topbar-breadcrumb { font-size:12px; }
+.app-shell.directory-shell .directory-dashboard { max-width:1440px; width:100%; margin-inline:auto; padding:28px 32px 40px; color:#273b34; }
+.directory-shell .directory-dashboard .directory-welcome { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; margin:0 0 20px; }
+.directory-shell .directory-welcome>.directory-title { flex:1 1 260px; min-width:0; }
+.directory-shell .directory-welcome h1 { font-size:28px; line-height:1.35; font-weight:650; letter-spacing:-.035em; margin:0 0 5px; }
+.directory-shell .directory-welcome p { font-size:13px; line-height:1.6; margin:0; color:var(--directory-muted); }
+.directory-shell .directory-welcome>.directory-primary-actions { display:flex; flex:0 0 auto; gap:9px; align-items:center; flex-wrap:wrap; }
+.directory-shell .directory-primary-actions .button { min-height:42px; padding:9px 14px; font-size:13px; border-radius:8px; white-space:nowrap; }
+.directory-shell .directory-create { background:#286f63; border-color:#286f63; }
+.directory-shell .directory-search-toolbar { display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-bottom:20px; }
+.directory-shell .directory-search-toolbar .search-box { display:flex; align-items:center; gap:9px; flex:1 1 250px; min-width:0; max-width:640px; min-height:44px; padding:0 12px; border:1px solid #dce4e0; border-radius:9px; background:#fff; color:#60746c; }
+.directory-shell .directory-search-toolbar .search-box input { flex:1; width:0; min-width:0; font-size:13px; border:0; box-shadow:none; padding:10px 0; }
+.directory-shell .directory-search-toolbar .search-box:focus-within { border-color:#286f63; box-shadow:0 0 0 2px #286f631c; }
+.directory-shell .directory-search-clear { display:grid; place-items:center; border:0; background:transparent; color:#62746b; padding:5px; flex-shrink:0; }
+.directory-shell .directory-filter-toggle { min-height:44px; font-size:13px; gap:7px; border-radius:8px; }
+.directory-shell .directory-filter-toggle[aria-expanded=true] { background:#e7f1ed; border-color:#afc9bf; }
+.directory-shell .directory-filter-count { display:grid; place-items:center; min-width:18px; height:18px; padding-inline:3px; border-radius:10px; font-size:11px; background:#286f63; color:white; }
+.directory-shell .directory-clear-filters { min-height:40px; }
+.directory-shell .directory-filter-panel[hidden] { display:none!important; }
+.directory-shell .directory-filter-panel { padding:16px; background:#fff; border:1px solid var(--directory-border); border-radius:10px; margin:-8px 0 22px; }
+.directory-shell .directory-filter-panel .directory-content-search { display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px; margin:0 0 14px; }
+.directory-shell .directory-filter-panel .directory-content-search label { display:grid; flex:1 1 230px; gap:5px; font-size:12px; font-weight:500; }
+.directory-shell .directory-filter-panel .directory-advanced-filters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; align-items:start; }
+.directory-shell .directory-filter-panel .directory-advanced-filters label { display:grid; min-width:0; font-size:12px; gap:5px; font-weight:500; }
+.directory-shell .directory-filter-panel .directory-advanced-filters label:has(input[type=checkbox]) { grid-column:1/-1; grid-row:2; display:flex; align-items:center; }
+.directory-shell .directory-filter-panel :is(input:not([type=checkbox]),select) { width:100%; min-width:0; max-width:100%; font-size:13px; min-height:40px; }
+.directory-shell .directory-filter-panel .button { min-height:40px; }
+.directory-shell .directory-dashboard :is(input[type=checkbox],input[type=radio]) { appearance:auto; box-sizing:border-box; width:16px; height:16px; min-width:16px; min-height:16px; padding:0; margin:0; flex:0 0 16px; accent-color:#286f63; }
+.directory-shell .directory-dashboard h2 { font-size:16px; font-weight:600; line-height:1.5; }
+.directory-shell .directory-dashboard .recent-document-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.directory-shell .directory-dashboard .recent-document-card { background:#fff; border-radius:10px; border-color:var(--directory-border); }
+.directory-shell .directory-dashboard .recent-document-link { min-height:94px; padding:15px 40px 15px 13px; grid-template-columns:36px minmax(0,1fr); gap:3px 10px; align-content:center; }
+.directory-shell .recent-document-link .document-icon { grid-row:1/4; width:36px; height:42px; background:#eaf2ee; color:#286f63; align-self:start; }
+.directory-shell .recent-document-link h3 { font-size:13px; font-weight:600; padding:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.directory-shell .recent-document-link .recent-role,.directory-shell .recent-document-link .recent-date { font-size:11px; min-width:0; overflow-wrap:anywhere; }
+.directory-shell .directory-dashboard .recent-document-card .document-card-actions { top:8px; right:6px; }
+.directory-shell .directory-list-title { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; min-width:0; }
+.directory-shell .directory-result-count { color:var(--directory-muted); font-size:12px; }
+.directory-shell .directory-dashboard .directory-list-heading { margin-bottom:10px; }
+.directory-shell .directory-dashboard .document-view-controls { display:flex; align-items:center; gap:8px; }
+.directory-shell .directory-dashboard .document-view-controls select { font-size:12px; min-height:36px; max-width:100%; }
+.directory-shell .directory-dashboard .document-view-switch { display:flex; background:#fff; border:1px solid var(--directory-border); border-radius:7px; padding:2px; gap:2px; }
+.directory-shell .document-view-switch .icon-button { width:34px; height:34px; border-radius:5px; }
+.directory-shell .document-view-switch .icon-button[aria-pressed=true] { color:#286f63; background:#e7f1ed; }
+.directory-shell .directory-bulk { display:flex; flex-wrap:wrap; align-items:center; gap:9px; min-height:28px; margin:0 0 7px; font-size:12px; }
+.directory-shell .directory-bulk[data-selection=true] { background:#e7f1ed; border:1px solid #cbded5; border-radius:8px; padding:10px; }
+.directory-shell .directory-select-all { display:flex; align-items:center; gap:8px; color:#50665c; padding-left:12px; user-select:none; cursor:pointer; }
+.directory-shell .directory-selection-count { font-weight:600; color:#286f63; }
+.directory-shell .directory-dashboard .document-list { border-color:var(--directory-border); }
+.directory-shell .directory-table-header { grid-template-columns:18px minmax(0,2.2fr) minmax(100px,1fr) minmax(140px,1.05fr) 36px; gap:12px; padding:10px 12px; background:#f2f5f4; border-radius:9px 9px 0 0; font-size:11px; }
+.directory-shell .directory-dashboard .document-list .document-card { grid-template-columns:18px minmax(0,1fr) 36px; gap:12px; padding:0 12px; border-top-color:var(--directory-border); }
+.directory-shell .directory-dashboard .document-list .document-card-link { grid-template-columns:minmax(0,2.2fr) minmax(100px,1fr) minmax(140px,1.05fr); gap:12px; min-height:66px; padding:10px 0; }
+.directory-shell .directory-dashboard .document-list .document-card h3 { font-size:13px; font-weight:550; }
+.directory-shell .directory-dashboard .directory-document-name { gap:10px; }
+.directory-shell .directory-dashboard .document-list .document-icon { width:34px; height:40px; }
+.directory-shell .directory-dashboard .document-role small { color:#64736e; font-size:11px; overflow-wrap:anywhere; }
+.directory-shell .directory-dashboard .document-card-meta { min-width:0; white-space:normal; overflow-wrap:anywhere; }
+.directory-shell .directory-dashboard .document-card[data-selected=true] { background:#edf5f1; }
+.directory-shell .directory-dashboard .document-list .directory-row-checkbox { justify-self:center; }
+.directory-shell .directory-dashboard .document-grid:not(.document-list) .directory-row-checkbox { position:absolute; top:17px; left:14px; z-index:2; }
+.directory-shell .directory-dashboard .document-grid:not(.document-list) .document-card-link { padding:44px 16px 16px; }
+.directory-shell .directory-dashboard .document-action-menu { width:226px; max-width:calc(100vw - 24px); }
+.directory-shell .directory-dashboard .document-action-menu .text-button { font-size:12px; line-height:1.5; white-space:normal; }
+.directory-shell .directory-dashboard .empty-state { background:#fff; border:1px dashed #d6e1db; border-radius:12px; padding:40px 20px; }
+}
+@media screen and (min-width:1025px) {
+ .app-shell.directory-shell .sidebar { width:218px; }
+ .app-shell.directory-shell .main-column { margin-left:218px; width:calc(100% - 218px); }
+}
+@media screen and (max-width:1024px) {
+ .app-shell.directory-shell .directory-dashboard { padding:24px; }
+}
+@media screen and (max-width:760px) {
+ .app-shell.directory-shell .directory-dashboard { padding:18px 14px 30px; }
+ .directory-shell .main-column>.topbar { padding:0 14px; }
+ .directory-shell .directory-welcome h1 { font-size:23px; }
+ .directory-shell .directory-welcome>.directory-title { flex-basis:100%; }
+ .directory-shell .directory-welcome>.directory-primary-actions { flex:1 1 100%; }
+ .directory-shell .directory-primary-actions .button { min-height:44px; }
+ .directory-shell .directory-search-toolbar .search-box { flex-basis:100%; max-width:none; }
+ .directory-shell .directory-filter-panel .directory-advanced-filters { grid-template-columns:minmax(0,1fr); }
+ .directory-shell .directory-filter-panel .directory-advanced-filters label:has(input[type=checkbox]) { grid-row:auto; }
+ .directory-shell .directory-dashboard .recent-document-grid { grid-template-columns:minmax(0,1fr); gap:8px; }
+ .directory-shell .directory-dashboard .recent-document-link { min-height:68px; padding-block:10px; }
+ .directory-shell .directory-dashboard .recent-document-link .document-icon { height:36px; }
+ .directory-shell .directory-dashboard .document-list .document-card { grid-template-columns:18px minmax(0,1fr) 36px; gap:8px; padding:0 10px; }
+ .directory-shell .directory-dashboard .document-list .document-card-link { grid-template-columns:minmax(0,1fr); gap:3px; padding:12px 0; }
+ .directory-shell .directory-dashboard .document-list .document-card-link > .document-role,.directory-shell .directory-dashboard .document-list .document-card-link > .document-card-meta { padding-left:44px; }
+ .directory-shell .directory-dashboard .document-view-switch .icon-button { width:38px; height:38px; }
+ .directory-shell .directory-dashboard .document-grid:not(.document-list) { grid-template-columns:minmax(0,1fr); }
+ .directory-shell .directory-dashboard .document-action-menu .text-button { min-height:40px; }
+}
+
+
+/* File-browser layout: one coherent white working area, no disconnected controls. */
+@media screen {
+ .app-shell.directory-shell{background:#fff!important}
+ .app-shell.directory-shell .sidebar{background:#f5f7f8;border-color:#e7ebed}
+ .app-shell.directory-shell .directory-dashboard{max-width:1240px;padding:26px 36px 40px}
+ .directory-shell .directory-welcome h1{font-size:25px;font-weight:600;letter-spacing:-.025em}
+ .directory-shell .directory-welcome p{color:#68767d}
+ .directory-shell .directory-dashboard .directory-welcome{margin-bottom:18px}
+ .directory-shell .directory-search-toolbar{margin-bottom:24px}
+ .directory-shell .directory-search-toolbar .search-box{max-width:none;background:#f3f5f6;border-color:transparent;border-radius:8px;min-height:42px}
+ .directory-shell .directory-filter-toggle{min-height:42px}
+ .directory-shell .directory-dashboard .documents-section{background:#fff;border:0;border-radius:0;padding:0;margin:0}
+ .directory-shell .directory-dashboard .directory-list-heading{border-bottom:1px solid #e5e9eb;padding:0 0 10px;margin:0 0 12px}
+ .directory-shell .directory-dashboard .directory-table-header{background:#fff;border-radius:0;border-bottom:1px solid #e6eaec;font-size:12px;font-weight:500;grid-template-columns:18px minmax(0,2.5fr) minmax(100px,1fr) minmax(128px,.9fr) 36px}
+ .app-shell.directory-shell .directory-dashboard .document-grid.document-list{border:0;border-radius:0;background:#fff}
+ .directory-shell .directory-dashboard .document-list .document-card{border:0;border-bottom:1px solid #edf0f1;border-radius:0;background:transparent}
+ .directory-shell .directory-dashboard .document-list .document-card:hover{background:#f6f9f8}
+ .directory-shell .directory-dashboard .document-list .document-card[data-selected=true]{background:#e9f3ee}
+ .directory-shell .directory-dashboard .document-list .document-card-link{grid-template-columns:minmax(0,2.5fr) minmax(100px,1fr) minmax(128px,.9fr);min-height:58px;gap:12px}
+ .directory-shell .directory-dashboard .document-list .document-icon{width:32px;height:36px;border-radius:6px}
+ .directory-shell .directory-dashboard .directory-document-name{gap:10px;min-width:0}
+ .directory-shell .directory-document-name h3{min-width:0;overflow-wrap:anywhere}
+ .directory-shell .directory-document-name .directory-favorite{display:inline-flex;vertical-align:middle;margin-right:5px;color:#ac8127}
+ .directory-shell .directory-local-icon{display:inline-flex;flex-shrink:0;align-items:center;color:#6d8279}
+ .directory-shell .directory-dashboard .document-role{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;line-height:1.4}
+ .directory-role-pill{display:inline-flex;max-width:100%;align-items:center;padding:3px 8px;border-radius:5px;font-size:11px;font-weight:500;background:#f0f3f5;color:#56636e}
+ .directory-role-pill[data-role=owner]{background:#e8f3ed;color:#286c53}
+ .directory-role-pill[data-role=editor]{background:#edf2fb;color:#3d6095}
+ .directory-shell .directory-dashboard .directory-owner{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+ .directory-shell .document-folder-label{display:flex;align-items:center;gap:4px;font-size:11px;color:#78847e;font-weight:400;margin-top:3px}
+ .directory-shell .directory-bulk[hidden],.directory-shell .directory-folder-panel[hidden]{display:none!important}
+ .directory-shell .directory-folder-panel{margin:0 0 20px;min-width:0}
+ .directory-folder-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:0 0 12px}
+ .directory-folder-breadcrumb{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0}
+ .folder-crumb-part{display:flex;align-items:center;gap:4px;min-width:0;color:#97a39e}
+ .folder-crumb{display:flex;align-items:center;gap:7px;background:transparent;border:0;border-radius:5px;padding:7px 6px;min-height:34px;color:#66776d;font-size:13px;overflow-wrap:anywhere;min-width:0}
+ .folder-crumb[aria-current=location]{font-weight:600;color:#253f35}
+ .folder-crumb:hover{background:#edf3ef}
+ .directory-shell .folder-create{min-height:36px;gap:7px;font-size:12px;white-space:nowrap}
+ .folder-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:10px}
+ .folder-card{display:flex;align-items:center;gap:6px;min-width:0;padding:4px 7px 4px 12px;border:1px solid #e2e8e5;border-radius:8px;background:#f5f8f6}
+ .folder-card:hover{border-color:#aec6ba;background:#edf4ef}
+ .folder-open{display:flex;flex:1 1 0;align-items:center;gap:10px;min-width:0;text-align:left;padding:9px 0;border:0;background:transparent;color:#365c4e;font-size:13px}
+ .folder-open>svg{flex-shrink:0}
+ .folder-open>span{display:flex;align-items:center;gap:5px;overflow-wrap:anywhere;min-width:0;font-weight:500}
+ .folder-open>span>svg{flex-shrink:0;color:#ac8127}
+ .directory-shell .directory-dashboard .folder-actions{flex-shrink:0;align-self:center}
+ .directory-shell .directory-dashboard .folder-actions summary{width:32px;height:32px}
+ .directory-shell .directory-dashboard .folder-card:has(.folder-actions[open]){position:relative;z-index:8}
+ .directory-shell .directory-dashboard .folder-card .document-action-menu{width:190px}
+ .directory-shell .directory-dashboard .recent-document-card{background:#f7faf8;border-color:#e6ece8}
+ .directory-shell .directory-dashboard .recent-document-link{min-height:84px}
+ .directory-shell .directory-dashboard .recent-documents{margin-bottom:20px}
+ .directory-shell .directory-dashboard .document-grid:not(.document-list) .document-card-link{padding:42px 14px 14px}
+ .directory-shell .directory-dashboard .directory-thumbnail{background:#f9fafb;border-color:#e5e9ed;height:130px}
+ .directory-shell .directory-dashboard .empty-state{border:0;background:#f7f9f8;padding:34px 16px}
+}
+@media screen and (max-width:760px){
+ .app-shell.directory-shell .directory-dashboard{padding:16px 14px 30px}
+ .directory-shell .directory-welcome h1{font-size:23px}
+ .directory-shell .directory-dashboard .document-list .document-card-link{grid-template-columns:minmax(0,1fr);gap:5px;min-height:74px}
+ .directory-shell .directory-dashboard .document-list .document-card-link>.document-role,.directory-shell .directory-dashboard .document-list .document-card-link>.document-card-meta{padding-left:42px}
+ .directory-shell .directory-dashboard .document-list .document-card{gap:8px;padding:0 6px}
+ .directory-shell .directory-dashboard .document-list .document-role{flex-direction:row;flex-wrap:wrap;align-items:center}
+ .folder-card-grid{grid-template-columns:minmax(0,1fr)}
+ .directory-folder-heading{align-items:flex-start}
+}
+
+
+@media screen {
+ .sidebar .account-profile-trigger {display:flex;align-items:center;gap:9px;width:100%;min-width:0;padding:8px 4px;border:0;border-radius:7px;background:transparent;color:inherit;text-align:left;}
+ .sidebar .account-profile-trigger:hover {background:#e5eeea;}
+ .account-profile-copy {display:grid;gap:2px;flex:1;min-width:0;}
+ .account-profile-copy :is(strong,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+ .account-profile-trigger>svg{flex-shrink:0;color:#687a72;}
+ .account-avatar-trigger {border:0;cursor:pointer;}
+ .account-menu {position:fixed;inset:auto;margin:0;width:250px;max-width:calc(100vw - 16px);padding:6px;background:white;border:1px solid #dce5e0;border-radius:9px;box-shadow:0 5px 20px #203a3026;color:#273e34;}
+ .account-menu:popover-open {display:grid;gap:2px;}
+ .account-menu-identity {display:grid;gap:3px;padding:10px;overflow-wrap:anywhere;border-bottom:1px solid #e4ebe7;margin-bottom:4px;}
+ .account-menu-identity small{font-size:12px;color:#64766d;}
+ .account-menu button{display:flex;align-items:center;gap:10px;min-height:38px;padding:8px 10px;border:0;background:white;border-radius:5px;color:inherit;font-size:13px;text-align:left;}
+ .account-menu button:hover{background:#e7f1ed;}
+ .account-menu hr{border:0;border-top:1px solid #e4ebe7;margin:4px 0;}
+ .account-menu .account-logout{color:#a13d3d;}
+ .account-settings{display:grid;gap:18px;}
+ .account-settings-tabs{display:flex;gap:6px;border-bottom:1px solid #e1e8e3;}
+ .account-settings-tabs button{display:flex;align-items:center;gap:6px;flex:1;justify-content:center;padding:10px 6px;min-height:42px;border:0;border-bottom:2px solid transparent;background:white;color:#596d63;font-size:13px;}
+ .account-settings-tabs button[aria-pressed=true]{border-bottom-color:#286f63;color:#286f63;font-weight:600;}
+ .account-form{display:grid;gap:14px;min-width:0;}
+ .account-form .field{display:grid;gap:6px;min-width:0;}
+ .account-form .field input{width:100%;min-width:0;min-height:42px;}
+ .account-form input[readonly]{background:#f3f5f4;color:#67756e;}
+ .account-form small,.account-hint{color:#63766b;font-size:12px;line-height:1.6;margin:0;}
+ .account-profile-preview{display:flex;gap:12px;align-items:center;min-width:0;}
+ .account-profile-preview>div{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere;}
+ .account-large-avatar{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#e4efe9;color:#286f63;font-size:23px;flex-shrink:0;}
+ .account-show-password{display:flex;align-items:center;gap:7px;justify-self:start;padding:4px;border:0;background:transparent;color:#286f63;font-size:12px;}
+ .account-form .modal-actions{flex-wrap:wrap;}
+}
+
+
+/* A single full-width command column, not the old right-aligned action strip. */
+@media screen {
+ .app-shell.directory-shell .directory-dashboard .document-card-actions .document-action-menu {
+  position:fixed;inset:auto;z-index:60;display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;justify-items:stretch;
+  box-sizing:border-box;width:248px;min-width:0;max-width:calc(100vw - 16px);gap:2px;padding:5px;overflow:auto;overscroll-behavior:contain;
+  border:1px solid #dce5e0;border-radius:8px;background:#fff;box-shadow:0 5px 20px #203a3026;
+ }
+ .app-shell.directory-shell .directory-dashboard .folder-card .document-action-menu {width:210px;}
+ .app-shell.directory-shell .directory-dashboard .document-card-actions:not([open]) .document-action-menu {display:none;}
+ .app-shell.directory-shell .directory-dashboard .document-action-menu .text-button {
+  display:flex;align-items:center;justify-content:flex-start;justify-self:stretch;box-sizing:border-box;width:100%;min-width:0;
+  min-height:36px;padding:8px 10px;gap:10px;border:0;border-radius:4px;background:transparent;color:#35463e;
+  text-align:left;font-size:12px;font-weight:400;line-height:1.45;white-space:normal;overflow-wrap:anywhere;text-decoration:none;
+ }
+ .app-shell.directory-shell .directory-dashboard .document-action-menu .text-button>svg {flex:0 0 15px;color:#61766a;}
+ .app-shell.directory-shell .directory-dashboard .document-action-menu .text-button>span {min-width:0;}
+ .app-shell.directory-shell .directory-dashboard .document-action-menu .text-button:not(:disabled):is(:hover,:focus-visible) {background:#eaf2ee;color:#286f63;text-decoration:none;}
+ .app-shell.directory-shell .directory-dashboard .document-action-menu .danger-text {color:#b33b3b;border-top:1px solid #e7ece9;border-radius:0 0 4px 4px;}
+ .app-shell.directory-shell .directory-dashboard .document-action-menu .danger-text>svg {color:inherit;}
+ .app-shell.directory-shell .directory-dashboard .document-action-menu .danger-text:not(:disabled):is(:hover,:focus-visible) {background:#fbeeed;color:#a32f2f;}
+ .directory-dashboard :is(.document-card,.recent-document-card,.folder-card):has(.document-card-actions[open]) {position:relative;z-index:20;overflow:visible;}
+}
+@media screen and (max-width:760px) {
+ .app-shell.directory-shell .directory-dashboard .document-action-menu .text-button {min-height:44px;font-size:13px;}
+}
+
+
+/* Stable selection toolbar: actions remain discoverable before selecting a file. */
+@media screen {
+ .directory-shell .directory-dashboard .directory-bulk {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;min-height:48px;padding:7px 10px;margin:0 0 8px;border:1px solid #e3e9e6;border-radius:7px;background:#f8faf9;}
+ .directory-shell .directory-dashboard .directory-bulk[data-selection=true] {background:#eaf3ef;border-color:#c9dfd4;}
+ .directory-selection-tools,.directory-bulk-actions,.directory-bulk-move {display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0;}
+ .directory-shell .directory-selection-tools .directory-select-all {padding:0;white-space:nowrap;}
+ .directory-selection-tools .directory-selection-count {padding-left:8px;border-left:1px solid #d5e2db;white-space:nowrap;font-size:11px;color:#65766d;}
+ .directory-bulk[data-selection=true] .directory-selection-count {color:#286f63;font-weight:600;}
+ .directory-shell .directory-bulk-actions .button {box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:6px 9px;border-radius:5px;gap:6px;font-size:12px;line-height:18px;font-weight:500;white-space:nowrap;}
+ .directory-shell .directory-dashboard .directory-bulk-actions select {box-sizing:border-box;min-height:36px;height:36px;min-width:0;max-width:min(160px,100%);padding:6px 9px;font-size:12px;line-height:18px;}
+ .directory-shell .directory-bulk-actions :is(button,select):disabled {opacity:1;color:#82918a;background:#f2f5f3;border-color:#e1e7e3;cursor:not-allowed;}
+ .directory-shell .directory-bulk-actions .button>svg {flex-shrink:0;}
+ .directory-shell .directory-bulk-actions .directory-bulk-trash:not(:disabled) {color:#a53b3b;}
+}
+@media screen and (max-width:760px) {
+ .directory-shell .directory-dashboard .directory-bulk {align-items:flex-start;gap:8px;}
+ .directory-bulk-actions {width:100%;gap:5px;}
+ .directory-shell .directory-bulk-actions .button {min-height:40px;}
+ .directory-shell .directory-dashboard .directory-bulk-actions select {min-height:40px;height:40px;padding-block:8px;}
+}
+
+.directory-primary-actions .button[data-ai-status] {
+  background: #e6f4eb;
+  color: #195c42;
+  border-color: #a3cbb4;
+}
+.directory-primary-actions .button[data-ai-status]:hover {
+  background: #d5ebdf;
+}
+
+@media screen {
+  .directory-shell .directory-dashboard .recent-document-card:hover,
+  .directory-shell .directory-dashboard .recent-document-card:focus-within {
+    border-color:#a6c7b9;
+    background:#edf6f1;
+  }
+  .directory-shell .directory-dashboard .document-list .document-card[data-selected=true] {
+    background:#e6f3ed;
+  }
+}
+@media screen and (max-width:760px) {
+  .directory-shell .directory-dashboard .directory-welcome {gap:12px;margin-bottom:12px}
+  .directory-shell .directory-welcome .directory-title p {display:none}
+  .directory-shell .directory-welcome>.directory-primary-actions {gap:6px}
+  .directory-shell .directory-primary-actions .button {
+    flex:1 1 auto;
+    padding-inline:8px;
+    gap:5px;
+    font-size:12px;
+    justify-content:center;
+  }
+  .directory-shell .directory-ai-brand {display:none}
+  .directory-shell .directory-search-toolbar {gap:6px;margin-bottom:16px}
+  .directory-shell .directory-search-toolbar .search-box {flex:1 1 150px;min-height:44px}
+  .directory-shell .directory-search-toolbar .directory-filter-toggle {padding-inline:9px;gap:5px;min-height:44px}
+  .directory-shell .directory-search-toolbar .search-box input {font-size:16px}
+  .app-shell.directory-shell .directory-dashboard .dashboard-overview.recent-documents {margin-bottom:16px}
+  .directory-shell .directory-dashboard .recent-document-grid {gap:5px}
+  .directory-shell .directory-dashboard .recent-document-link {
+    grid-template-columns:32px minmax(0,1fr) auto;
+    min-height:60px;
+    padding:8px 42px 8px 10px;
+    gap:3px 8px;
+  }
+  .directory-shell .recent-document-link .document-icon {grid-row:1/3;width:32px;height:36px}
+  .directory-shell .recent-document-link h3 {grid-column:2/-1}
+  .directory-shell .recent-document-link .recent-role {justify-self:end}
+  .directory-shell .directory-dashboard .directory-list-heading {gap:4px;padding-bottom:6px;margin-bottom:4px}
+  .directory-shell .directory-dashboard .document-view-controls {gap:4px}
+  .directory-shell .directory-dashboard .directory-list-title {gap:5px}
+  .directory-shell .directory-dashboard .directory-list-title h2 {font-size:16px}
+  .directory-shell .directory-dashboard .document-list .document-card-link {
+    grid-template-columns:minmax(0,1fr) auto;
+    min-height:70px;
+    padding:8px 0;
+    gap:4px;
+  }
+  .directory-shell .directory-dashboard .document-list .document-card-link>:first-child {grid-column:1/-1}
+  .directory-shell .directory-dashboard .document-list .document-card-link>.document-card-meta {padding-left:0}
+}
+@media screen and (max-width:360px) {
+  .directory-shell .directory-primary-actions .button {padding-inline:5px}
+  .directory-shell .directory-primary-actions .button svg {width:14px}
+  .directory-shell .directory-dashboard .document-list .document-card-link {grid-template-columns:minmax(0,1fr)}
+  .directory-shell .directory-dashboard .document-list .document-card-link>.document-card-meta {padding-left:42px}
+}

@@ -1,0 +1,16 @@
+[
+  {
+    "lang": "vi",
+    "package": "cspell-dict-vi-vn-3.0.7",
+    "words": 6634,
+    "sourceSha256": "f2a1b800e5350a01cb562c01035c1feae971e2967b61ef50532aafc67897eed9",
+    "outputSha256": "f821c2289d655e54af7089895b89b2a2fd20d4a56ad4784fd8f740a78e547ac8"
+  },
+  {
+    "lang": "en",
+    "package": "cspell-dict-en_us-4.4.43",
+    "words": 187630,
+    "sourceSha256": "3267a1fa42f818066ed7296bb5bb73df19379c8c0a70b6d4305ad955834d3dba",
+    "outputSha256": "6cc4a2a4107c35cfcad2677f32844e695a353bde342c6a38fc758b25f1d9a9b3"
+  }
+]

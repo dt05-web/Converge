@@ -1,0 +1,16 @@
+.form-field-error {
+  display: block;
+  color: var(--danger, #ae4037);
+  font-size: 11px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+:is(input, select, textarea, [contenteditable])[aria-invalid="true"] {
+  border-color: var(--danger, #ae4037);
+}
+
+.format-find-panel > .form-field-error {
+  flex-basis: 100%;
+  color: var(--danger, #ae4037);
+}

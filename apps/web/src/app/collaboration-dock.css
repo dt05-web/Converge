@@ -1,0 +1,56 @@
+/* Reserve only a narrow tool rail until a collaboration panel is requested. */
+.document-shell .editor-layout.docs-editor { grid-template-columns: minmax(0, 1fr) 48px; position: relative; }
+.document-shell .editor-layout.docs-editor.has-inspector { grid-template-columns: minmax(0, 1fr) 300px 48px; }
+.document-shell .collaboration-dock { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; min-height: 0; height: 100%; padding: 12px 4px 80px; background: #f7f9fc; border-left: 1px solid #dce4ed; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; z-index: 28; }
+.collaboration-dock .dock-button { position: relative; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; min-height: 38px; flex-shrink: 0; border: 0; border-radius: 10px; background: transparent; color: #7a8c9e; cursor: pointer; }
+.collaboration-dock .dock-button:hover { background: #e7eef5; color: #315c7a; }
+.collaboration-dock .dock-button.active { background: #deeee8; color: #20736a; }
+.collaboration-dock .dock-button:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+.dock-online-count { position: absolute; top: 0; right: -1px; min-width: 15px; height: 15px; display: flex; align-items: center; justify-content: center; border-radius: 9px; padding: 0 3px; font-size: 8px; font-weight: 600; line-height: 1; color: #fff; background: #3d9d75; border: 2px solid #f7f9fc; }
+.dock-online-count.unknown { background: #9da9b5; }
+.dock-divider { height: 1px; min-height: 1px; width: 20px; margin: 4px 0; background: #dfe6ee; flex-shrink: 0; }
+.dock-connection { position: absolute; width: 8px; height: 8px; border-radius: 50%; right: 5px; bottom: 5px; background: #a9b4be; border: 2px solid #f7f9fc; }
+.dock-connection.online { background: #42a57a; }
+.document-shell .collaboration-inspector.inspector { position: relative; height: 100%; min-height: 0; min-width: 0; width: auto; padding: 0 16px 16px; display: block; top: auto; left: auto; bottom: auto; right: auto; overflow: auto; background: #fbfcfd; border: 0; border-left: 1px solid #dce4ed; border-radius: 0; box-shadow: none; outline: none; }
+.document-shell .collaboration-inspector .compact-inspector-heading { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fbfcfd; border-bottom: 1px solid #e2e8ef; padding: 9px 10px 9px 16px; margin: 0 -16px 17px; border-radius: 0; }
+.compact-inspector-heading > div { display: flex; align-items: center; gap: 8px; min-width: 0; color: #3f6f68; }
+.compact-inspector-heading h2 { font-size: 13px; line-height: 1.6; margin: 0; font-weight: 600; color: #41596a; }
+.document-shell .compact-inspector-heading > .icon-button { flex: 0 0 32px; width: 32px; height: 32px; min-height: 32px; min-width: 32px; padding: 5px; color: #8798a8; }
+.document-shell .collaboration-inspector > .inspector-section:first-of-type { border-top: 0; padding-top: 0; }
+.document-shell .collaboration-inspector .inspector-section { margin-bottom: 20px; padding-top: 17px; }
+.document-shell .collaboration-inspector .inspector-section h4 { font-size: 12px; margin-bottom: 14px; }
+.document-shell .collaboration-inspector .sync-detail { margin-bottom: 13px; }
+.document-shell .collaboration-inspector .inspector-description { font-size: 11px; }
+.document-shell .collaboration-inspector .mode-select { font-size: 12px; min-height: 36px; }
+.document-shell .collaboration-inspector .participant { gap: 8px; }
+.participant .participant-chat { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 32px; padding: 0; flex-shrink: 0; border: 0; background: transparent; color: #71948a; border-radius: 6px; cursor: pointer; }
+.participant .participant-chat:hover { background: #e6f0e9; color: #23766b; }
+.participant .participant-chat:focus-visible { outline: 2px solid var(--teal); }
+.document-shell .collaboration-inspector.review-active { padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+.document-shell .collaboration-inspector .document-review-panel { flex: 1; min-height: 0; height: auto; }
+.document-shell .collaboration-inspector .review-panel-heading { padding-top: 12px; padding-bottom: 10px; }
+.document-shell .collaboration-inspector .review-panel-heading .eyebrow { display: none; }
+.document-shell .collaboration-inspector .review-panel-heading h2 { font-size: 15px; margin-top: 0; }
+.document-shell .collaboration-inspector .review-panel-tabs button { font-size: 10px; gap: 4px; }
+.document-shell .editor-footer { justify-content: flex-start; gap: 12px; }
+.document-shell .editor-footer > span:nth-child(2) { margin-left: auto; }
+.footer-server-status { display: inline-flex; align-items: center; gap: 5px; color: #7b978b; }
+.footer-server-status svg { flex-shrink: 0; }
+
+@media(max-width:1100px) {
+  .document-shell .editor-layout.docs-editor.has-inspector { grid-template-columns: minmax(0, 1fr) 48px; }
+  .document-shell .collaboration-inspector.inspector.panel-open { position: fixed; z-index: 55; top: calc(var(--visual-top) + max(8px, env(safe-area-inset-top))); left: calc(var(--visual-left) + var(--visual-width) - min(320px, var(--visual-width) - 16px) - 8px); width: min(320px, calc(var(--visual-width) - 16px)); height: calc(var(--visual-height) - max(8px, env(safe-area-inset-top)) - max(8px, env(safe-area-inset-bottom))); max-height: none; padding: 0 16px 16px; border: 1px solid #dce4ed; border-radius: 12px; box-shadow: 0 12px 60px #18294233; }
+  .document-shell .collaboration-inspector.inspector.review-active.panel-open { padding: 0; overflow: hidden; }
+}
+@media(max-width:760px) {
+  .document-shell .editor-layout.docs-editor,.document-shell .editor-layout.docs-editor.has-inspector { grid-template-columns: minmax(0, 1fr) 40px; }
+  .document-shell .collaboration-dock { padding-left: 2px; padding-right: 2px; gap: 5px; }
+  .collaboration-dock .dock-button { width: 36px; height: 38px; min-height: 38px; }
+  .document-shell .editor-footer { gap: 4px 9px; }
+  .document-shell .editor-footer > span:nth-child(2) { margin-left: 0; }
+  .document-shell .compact-inspector-heading > .icon-button { width: 36px; height: 36px; min-width: 36px; min-height: 36px; }
+  .document-shell .collaboration-inspector .mode-select { font-size: 16px; }
+}
+@media print {
+  .collaboration-dock,.collaboration-inspector,.floating-chat-launcher,.floating-chat-window,.floating-chat-preview,.floating-chat-bubble,.floating-chat-backdrop { display: none !important; }
+}

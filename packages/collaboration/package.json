@@ -1,0 +1,14 @@
+{
+  "name": "@converge/collaboration",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc --noEmit" },
+  "dependencies": {
+    "@converge/shared": "*",
+    "yjs": "13.6.33",
+    "y-protocols": "^1.0.6",
+    "lib0": "^0.2.114"
+  }
+}

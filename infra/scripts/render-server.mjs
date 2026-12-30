@@ -1,0 +1,90 @@
+import { createServer, request as forward } from 'node:http';
+import { fileURLToPath } from 'node:url';
+import { Worker } from 'node:worker_threads';
+import { once } from 'node:events';
+import { buildApp } from '../../apps/server/dist/app.js';
+
+function isSocket(url) {
+  const path = url.split('?')[0];
+  return path === '/sync' || path === '/presence';
+}
+
+export function createGateway(app, handle) {
+  const server = createServer((request, response) => {
+    if (request.url.startsWith('/api/') || isSocket(request.url)) {
+      app.routing(request, response);
+      return;
+    }
+    handle(request, response).catch(() => {
+      if (!response.headersSent) response.writeHead(500);
+      response.end();
+    });
+  });
+  server.on('upgrade', (request, socket, head) => {
+    if (isSocket(request.url)) app.server.emit('upgrade', request, socket, head);
+    else socket.destroy();
+  });
+  return server;
+}
+
+// Keep Next's bundled Yjs separate from the collaboration engine.
+export async function startWeb() {
+  const worker = new Worker(new URL('./render-web.mjs', import.meta.url), {
+    execArgv: [],
+    env: { NODE_ENV: 'production', PUBLIC_ORIGIN: process.env.PUBLIC_ORIGIN, NEXT_TELEMETRY_DISABLED: '1' },
+  });
+  const [port] = await once(worker, 'message');
+  const handle = (request, response) => new Promise((resolve, reject) => {
+    const upstream = forward({
+      hostname: '127.0.0.1', port, method: request.method, path: request.url, headers: request.headers,
+    }, result => {
+      response.writeHead(result.statusCode, result.headers);
+      result.on('error', reject);
+      result.pipe(response);
+      result.on('end', resolve);
+    });
+    upstream.on('error', reject);
+    response.on('close', () => upstream.destroy());
+    request.pipe(upstream);
+  });
+  return { worker, handle };
+}
+
+async function start() {
+  const env = process.env;
+  if (env.NODE_ENV !== 'production' || !env.RENDER_EXTERNAL_URL || !env.ASSET_DATA_DIR || !env.SMTP_HOST) {
+    throw new Error('Render requires production configuration, storage and SMTP.');
+  }
+  env.PUBLIC_ORIGIN = env.RENDER_EXTERNAL_URL;
+  env.TRUST_PROXY = 'true';
+  const { app, config } = await buildApp();
+  let web;
+  let server;
+  try {
+    await app.ready();
+    web = await startWeb();
+    server = createGateway(app, web.handle);
+    await new Promise((resolve, reject) => {
+      server.once('error', reject);
+      server.listen(config.port, '0.0.0.0', resolve);
+    });
+  } catch (error) {
+    await web?.worker.terminate();
+    await app.close();
+    throw error;
+  }
+  let closing = false;
+  async function shutdown() {
+    if (closing) return;
+    closing = true;
+    server.close();
+    await app.close();
+    await web.worker.terminate();
+  }
+  web.worker.on('error', () => { process.exitCode = 1; });
+  web.worker.on('exit', shutdown);
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) await start();

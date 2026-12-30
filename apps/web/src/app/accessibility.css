@@ -1,0 +1,23 @@
+/* UI chrome only: never override author-selected document colors. */
+.control-tooltip{position:fixed;z-index:2147483000;pointer-events:auto;padding:6px 9px;border-radius:5px;background:#172b36;color:#fff;font:500 12px/1.5 'Be Vietnam Pro',Arial,sans-serif;overflow-wrap:anywhere;box-shadow:0 2px 8px #0003}
+.control-tooltip[hidden]{display:none!important}
+@media screen{
+ :root{--muted:#52635b;--orange:#9e502e}
+ :is(.app-shell,.auth-page,.document-shell,.modal) :is(input,textarea)::placeholder{color:#59665f;opacity:1}
+ :is(.app-shell,.auth-page) :is(.nav-label,.nav-item:not(.active),.topbar-caption,.topbar-breadcrumb,.user-profile small,.workspace-label small,.sidebar-note p,.page-intro p,.overview-copy p,.tab:not(.active),.document-role,.document-card-meta,.new-document-card,.new-document-card small,.empty-state p,.page-footer,.auth-story-body>p,.auth-features,.auth-story-footer,.auth-form-container>p,.auth-form label small,.auth-footnote){color:#52635b!important}
+ .auth-page .paper-label{color:#52635b}
+ .document-shell :is(.document-heading-sync,.document-role-chip,.branch-bar-note,.editor-footer,.footer-server-status,.docs-menu-dropdown button>small,.format-button,.icon-button,.dock-button){color:#475569}
+ .document-shell :is(.format-button.active,.format-button[aria-pressed=true],.dock-button.active){color:#18594f}
+ .document-shell :is(.format-button.format-mixed,.format-button[aria-pressed=mixed]){color:#234c72}
+ .document-shell :is(.editor-footer,.document-heading,.editor-feedback,.collaboration-inspector,.collaboration-dock,.docs-menubar,.editor-secondary-tools) :is(.muted,small,time){color:#475569}
+ .document-shell :is(.editor-feedback,.collaboration-inspector,.editor-secondary-tools) :is([role=alert],.inline-error){color:#9b3029}
+ .modal :is(.muted,small,.modal-heading p,.member-row small){color:#475569}
+ .document-shell :is(.format-toolbar input,.format-toolbar select,.ruler-unit){color:#334155}
+ .document-shell :is(.format-button,.dock-button,.icon-button) svg{stroke-width:1.8}
+}
+@media (forced-colors:active){
+ .control-tooltip{background:Canvas;color:CanvasText;border:1px solid CanvasText}
+ :is(.document-shell,.app-shell,.auth-page,.modal) :is(button,a,input,select,textarea):focus-visible{outline:2px solid Highlight!important;outline-offset:2px}
+ .document-shell :is(.format-button[aria-pressed=true],.format-button[aria-pressed=mixed],.dock-button.active){border:2px solid Highlight!important}
+}
+@media print{.control-tooltip{display:none!important}}

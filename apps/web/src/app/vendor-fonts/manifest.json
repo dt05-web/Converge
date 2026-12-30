@@ -1,0 +1,1302 @@
+[
+  {
+    "id": "roboto",
+    "family": "Roboto",
+    "version": "5.3.0",
+    "license": "OFL-1.1",
+    "source": "https://registry.npmjs.org/@fontsource/roboto/-/roboto-5.3.0.tgz",
+    "integrity": "sha512-BapRJOWYP+LZ21zp+wBQjfpPYKRoxc4LspJ/RLuI+HSMBD5u/X4O+ESDrSvEqDSy0rAl7GwBJ+09mdc16cVQ1Q==",
+    "vietnamese": true,
+    "files": [
+      {
+        "file": "roboto-vietnamese-400-normal.woff2",
+        "sha256": "76afb0e482ab569c50a1ca35dfd052daa3d0f6d54d1b30865f6fea4c35c2b350",
+        "bytes": 8368
+      },
+      {
+        "file": "roboto-latin-ext-400-normal.woff2",
+        "sha256": "5725eacca97303d8bce26f76cfcaee4393295bbf93c1eb6c3e5e4f260b2da189",
+        "bytes": 15040
+      },
+      {
+        "file": "roboto-latin-400-normal.woff2",
+        "sha256": "425c0713a8176f92273d378599c7eac57de7fafabd4bd0ed457b70eb8f80d371",
+        "bytes": 21884
+      },
+      {
+        "file": "roboto-vietnamese-400-italic.woff2",
+        "sha256": "36e9bd3f335567f0cce30586f7701f4aa5a1946d6b1e8ce5639e28aa97522c4c",
+        "bytes": 8832
+      },
+      {
+        "file": "roboto-latin-ext-400-italic.woff2",
+        "sha256": "ad66d13b1a82df14c8937a7c547809471a3a42e67b0fc06c0aa7955f37b6ece9",
+        "bytes": 16068
+      },
+      {
+        "file": "roboto-latin-400-italic.woff2",
+        "sha256": "5d0e978b6560631da2504e1612e91ee1ff959c04adae245eb320ac90cad2ba2f",
+        "bytes": 23672
+      },
+      {
+        "file": "roboto-vietnamese-700-normal.woff2",
+        "sha256": "bec340ec8c7ec4940533eeceadddb00ac2da872c57c67b0c55e772c7c32dad4e",
+        "bytes": 8416
+      },
+      {
+        "file": "roboto-latin-ext-700-normal.woff2",
+        "sha256": "7673803a2d402018b1f726dded5bf2dbf2be4307039e8718f4bea654d6eca249",
+        "bytes": 15196
+      },
+      {
+        "file": "roboto-latin-700-normal.woff2",
+        "sha256": "b9d66d1708156f765ada51939bc24ed259dafa69eb631b36e443680fe9e15879",
+        "bytes": 22240
+      },
+      {
+        "file": "roboto-vietnamese-700-italic.woff2",
+        "sha256": "bed1ae716100031158b9972511ae1e2973bce388640f84dbf6ea7d6980e6a0ec",
+        "bytes": 8904
+      },
+      {
+        "file": "roboto-latin-ext-700-italic.woff2",
+        "sha256": "575c2a3fc4c2a726821a49bff46bd19e916bb24e485e3f8e433895ef1073f37f",
+        "bytes": 16384
+      },
+      {
+        "file": "roboto-latin-700-italic.woff2",
+        "sha256": "cc04783263e416f8ee2a218fde6ffd532d6b81636d3187d30e39e4ad05736d5e",
+        "bytes": 23988
+      }
+    ]
+  },
+  {
+    "id": "open-sans",
+    "family": "Open Sans",
+    "version": "5.3.0",
+    "license": "OFL-1.1",
+    "source": "https://registry.npmjs.org/@fontsource/open-sans/-/open-sans-5.3.0.tgz",
+    "integrity": "sha512-V1bdMlGNyZrJwzrdusshMOw2YR0aqYDL7kOo9dkxUEKl8dFv66A9HLckOOXl572sG/7ohhDQrCrTFGSn9LZcSw==",
+    "vietnamese": true,
+    "files": [
+      {
+        "file": "open-sans-vietnamese-400-normal.woff2",
+        "sha256": "e65e991fc802db5131f7744e688ec3a07825827e708ee6b9319aece650bf61c0",
+        "bytes": 8612
+      },
+      {
+        "file": "open-sans-latin-ext-400-normal.woff2",
+        "sha256": "c260ffc9d1acb022e1037cb8ffc8baa8fe8c44c2ae74429d3231c7ce6d2b7f21",
+        "bytes": 15380
+      },
+      {
+        "file": "open-sans-latin-400-normal.woff2",
+        "sha256": "0e44026ad31376af1b56593cd4acb4f353f8e8789c51759e18f64578e4ef296a",
+        "bytes": 18640
+      },
+      {
+        "file": "open-sans-vietnamese-400-italic.woff2",
+        "sha256": "4a96583e5f8881a6bcaf5eb1ed3179d2869da06fb4dad71770d4dd31648e49ad",
+        "bytes": 8700
+      },
+      {
+        "file": "open-sans-latin-ext-400-italic.woff2",
+        "sha256": "3d170f2d0c2e691f9631ca0f4c25149b13ec57fdaa62120867f9f41bd2492b50",
+        "bytes": 15808
+      },
+      {
+        "file": "open-sans-latin-400-italic.woff2",
+        "sha256": "3b50909a098195a8a3fda73fe29c260724e6f9ca624dd750cb8af7cb0c9198e2",
+        "bytes": 19304
+      },
+      {
+        "file": "open-sans-vietnamese-700-normal.woff2",
+        "sha256": "0f35ceb725d8661acbe4dcc90b8ac0982f2b0abaa3097d41d23e067ba575023c",
+        "bytes": 8552
+      },
+      {
+        "file": "open-sans-latin-ext-700-normal.woff2",
+        "sha256": "3f959194168b9c2f90b70f7a2a548d3bac2a4328df65b1656fd848bfdeb7efe7",
+        "bytes": 15072
+      },
+      {
+        "file": "open-sans-latin-700-normal.woff2",
+        "sha256": "594a622208d1dad5d1dd58aef74f212ce7132d8f0aa5bacea6cfeb86d308c17a",
+        "bytes": 18204
+      },
+      {
+        "file": "open-sans-vietnamese-700-italic.woff2",
+        "sha256": "de45c0f9c83ff8162e8abc88586500889506818137b77afc3a7342f421bf5195",
+        "bytes": 8608
+      },
+      {
+        "file": "open-sans-latin-ext-700-italic.woff2",
+        "sha256": "9c79f4de0107619bf8ec2fa7cae11b88417605e977404318ede77469f3bb0ac9",
+        "bytes": 15376
+      },
+      {
+        "file": "open-sans-latin-700-italic.woff2",
+        "sha256": "f3e06f32b559ebe1a870bbe5a2c03ccbcd65986d125158870ccb9805b124011c",
+        "bytes": 18872
+      }
+    ]
+  },
+  {
+    "id": "lato",
+    "family": "Lato",
+    "version": "5.3.0",
+    "license": "OFL-1.1",
+    "source": "https://registry.npmjs.org/@fontsource/lato/-/lato-5.3.0.tgz",
+    "integrity": "sha512-0WhF/4rhrw+ErIyneKvhHn2YAl+xf8GDtllgOgOzDmeaSlLQtjpChXaQOpWhG2BchQW0WJy2zLV12Hdg0ndOMw==",
+    "vietnamese": false,
+    "files": [
+      {
+        "file": "lato-latin-ext-400-normal.woff2",
+        "sha256": "8b9fc9737043f88c1a9a7195c27a239bd329cc33d928ffb67736c61ae7a1dbbd",
+        "bytes": 5612
+      },
+      {
+        "file": "lato-latin-400-normal.woff2",
+        "sha256": "918b7dc3e2e2d015c16ce08b57bcb64d2253bafc1707658f361e72865498e537",
+        "bytes": 23580
+      },
+      {
+        "file": "lato-latin-ext-400-italic.woff2",
+        "sha256": "077a69d5b698467f49de34980815c848fecb40e35f4b3969b42a703b8b916953",
+        "bytes": 5776
+      },
+      {
+        "file": "lato-latin-400-italic.woff2",
+        "sha256": "bca1d88ada544d9c80872d4da27133fab6d347361fa26e932b47ec9559088fd0",
+        "bytes": 24408
+      },
+      {
+        "file": "lato-latin-ext-700-normal.woff2",
+        "sha256": "3a5797f440bc67b59830cad81e59a71011e35cb45ed7f747b61a69b0a9b0d6ae",
+        "bytes": 5552
+      },
+      {
+        "file": "lato-latin-700-normal.woff2",
+        "sha256": "c447dd7677b419db7b21dbdfc6277c7816a913ffda76fd2e52702df538de0e49",
+        "bytes": 23040
+      },
+      {
+        "file": "lato-latin-ext-700-italic.woff2",
+        "sha256": "72373c5fe499b7b978e186b6550ee6c4a8dc0c9b77fb46a4d76a572c1986466e",
+        "bytes": 5792
+      },
+      {
+        "file": "lato-latin-700-italic.woff2",
+        "sha256": "6c84348296ebe2e2a0830c3962eb02156419d9bc76371c2eadaf7329d827d550",
+        "bytes": 24448
+      }
+    ]
+  },
+  {
+    "id": "montserrat",
+    "family": "Montserrat",
+    "version": "5.3.0",
+    "license": "OFL-1.1",
+    "source": "https://registry.npmjs.org/@fontsource/montserrat/-/montserrat-5.3.0.tgz",
+    "integrity": "sha512-iQPDtZOnmM5ih4JBGaMSXisRap0ixb9bAUw2hDtY7EjVfaqiiNlKtVuJl9XclxUwtwMMHNcWXfQR6zI9x05+Tg==",
+    "vietnamese": true,
+    "files": [
+      {
+        "file": "montserrat-vietnamese-400-normal.woff2",
+        "sha256": "575aa330708efd0385558f2649d4deedcfdab42059eeffbd5e53dcacddf614b0",
+        "bytes": 7896
+      },
+      {
+        "file": "montserrat-latin-ext-400-normal.woff2",
+        "sha256": "30f166cea0894715f7b1342798306dd4206bc1d0331440d543f6e7f7fff04539",
+        "bytes": 32272
+      },
+      {
+        "file": "montserrat-latin-400-normal.woff2",
+        "sha256": "e66bcd2761ab6924b25ce70dafe10e57a39193c4fea1516730bd9cb5240af6c8",
+        "bytes": 18780
+      },
+      {
+        "file": "montserrat-vietnamese-400-italic.woff2",
+        "sha256": "010f75b7dd4f1d7b2a113c55340e212d1662abe2f4dc3ca7b4d3746aa1337b4b",
+        "bytes": 8012
+      },
+      {
+        "file": "montserrat-latin-ext-400-italic.woff2",
+        "sha256": "b7eb494f38e5949295c56b5012bd5edcc7535a0502201fc626a17281084e2bf7",
+        "bytes": 33704
+      },
+      {
+        "file": "montserrat-latin-400-italic.woff2",
+        "sha256": "a18fca2f8a465eaa5cb0a7431cbcb5ecdc7eb06ac751684eba790ab84d21aadc",
+        "bytes": 19260
+      },
+      {
+        "file": "montserrat-vietnamese-700-normal.woff2",
+        "sha256": "da6ed50e8a351c07e86d912207c8dd7a336c644ff6dbf2a40555a08f2406519e",
+        "bytes": 7904
+      },
+      {
+        "file": "montserrat-latin-ext-700-normal.woff2",
+        "sha256": "a59fcc944a712e213a2f3bd994367129217c75f24a9155a5a3c1a0f5fd2cc9a7",
+        "bytes": 33532
+      },
+      {
+        "file": "montserrat-latin-700-normal.woff2",
+        "sha256": "f9d9e65b15372cebcafc3acd1e664a564c5c4b23278de4d5760de9a13c530371",
+        "bytes": 18824
+      },
+      {
+        "file": "montserrat-vietnamese-700-italic.woff2",
+        "sha256": "62ba9a083528f7b11b66f6e4df160772572d87054c1d5db448617b0eb9ff3ed2",
+        "bytes": 8200
+      },
+      {
+        "file": "montserrat-latin-ext-700-italic.woff2",
+        "sha256": "ac4c4736de696b439bb4e18e75af08be7bace1f3bb74efa15f0ed1a46b5874d1",
+        "bytes": 34980
+      },
+      {
+        "file": "montserrat-latin-700-italic.woff2",
+        "sha256": "795939fc9193d54e7ee22be5105fff1f422df4081bcfec808eab6ea9b1c16acc",
+        "bytes": 19560
+      }
+    ]
+  },
+  {
+    "id": "noto-sans",
+    "family": "Noto Sans",
+    "version": "5.3.0",
+    "license": "OFL-1.1",
+    "source": "https://registry.npmjs.org/@fontsource/noto-sans/-/noto-sans-5.3.0.tgz",
+    "integrity": "sha512-fBCog2PY7DiVVTEEqtI/Qdinx/knobHYfoGpjFXdfBX5RoJaBp1Prw2G75p0OIsdlMZg3cLo0c+YbIUYOxnQJw==",
+    "vietnamese": true,
+    "files": [
+      {
+        "file": "noto-sans-vietnamese-400-normal.woff2",
+        "sha256": "0f0c8a4858f1f5b2701331cf0a471ee00824ed92d33ecb21c9248ded975e297f",
+        "bytes": 5316
+      },
+      {
+        "file": "noto-sans-latin-ext-400-normal.woff2",
+        "sha256": "c8e6bf928ae88c948ebc49dbe1df01ea5505d12408904ea3302309b26487fbca",
+        "bytes": 55640
+      },
+      {
+        "file": "noto-sans-latin-400-normal.woff2",
+        "sha256": "09aee8065d25508f23a4c3d92cd777ac869c52d93fd868a88f025d888a7937d6",
+        "bytes": 13120
+      },
+      {
+        "file": "noto-sans-vietnamese-400-italic.woff2",
+        "sha256": "36e30fbf2839f9e2bee84697e8e5cf859b6714f63da244ac7fb26fc6a1bdc0c5",
+        "bytes": 5336
+      },
+      {
+        "file": "noto-sans-latin-ext-400-italic.woff2",
+        "sha256": "8931874d4c940ef6eed0e231e74e3048fdd36eb5333246235aeb2b0113a8b361",
+        "bytes": 57224
+      },
+      {
+        "file": "noto-sans-latin-400-italic.woff2",
+        "sha256": "c302cbfdd98d628d60b6ef8de3c8459c70449df3a5ff2baacfa7481d95e79f4c",
+        "bytes": 13888
+      },
+      {
+        "file": "noto-sans-vietnamese-700-normal.woff2",
+        "sha256": "81e42f41bb61f9d1b2004c243cf15ea4946dffb14be4888e76fb3ca3cb75cdf8",
+        "bytes": 5700
+      },
+      {
+        "file": "noto-sans-latin-ext-700-normal.woff2",
+        "sha256": "c0cd431266a7ed82d6f0dfe281e38a883c28a03eec1fdac308cc2f7c0ea39c3b",
+        "bytes": 59144
+      },
+      {
+        "file": "noto-sans-latin-700-normal.woff2",
+        "sha256": "e77bfe1db912f687b0319b60de158cfada67f89c8ee4f8e2bd6020f970accbfb",
+        "bytes": 13464
+      },
+      {
+        "file": "noto-sans-vietnamese-700-italic.woff2",
+        "sha256": "122ff3db2238c51ae17164f889df2b5ca307598ee0b9a0f16341d630bbd6fa1a",
+        "bytes": 5948
+      },
+      {
+        "file": "noto-sans-latin-ext-700-italic.woff2",
+        "sha256": "5fd2ac79eb23ebbfe615f2841df6611e900dd64afc654bc097c7615425469351",
+        "bytes": 59548
+      },
+      {
+        "file": "noto-sans-latin-700-italic.woff2",
+        "sha256": "445b663e3234ac661a1b501afbbdd7fc01380e0dd59951af10ff7568f6ee7ddd",
+        "bytes": 13912
+      }
+    ]
+  },
+  {
+    "id": "noto-serif",
+    "family": "Noto Serif",
+    "version": "5.3.0",
+    "license": "OFL-1.1",
+    "source": "https://registry.npmjs.org/@fontsource/noto-serif/-/noto-serif-5.3.0.tgz",
+    "integrity": "sha512-ZrMzjuQlBIcw+qma1slZQdU3YDJvrjLG+9CWU1bxSf3YTkucwqd3EYa/Kfo4Ts19w8IMTGAmtOE3d6wWlgnBtA==",
+    "vietnamese": true,
+    "files": [
+      {
+        "file": "noto-serif-vietnamese-400-normal.woff2",
+        "sha256": "207dac0723db2e3832fb864c23a416dd953df68b27289acaec79ed94cd37b7ee",
+        "bytes": 5240
+      },
+      {
+        "file": "noto-serif-latin-ext-400-normal.woff2",
+        "sha256": "536857e8de0e3b12176fefbf1233a294c7dece1f2f4d018d26cb386a8de75cd0",
+        "bytes": 60236
+      },
+      {
+        "file": "noto-serif-latin-400-normal.woff2",
+        "sha256": "4c0cbe3eec50d260754d681c17ee2af49a43d7fd93ce42877f665fcb1a889b87",
+        "bytes": 14400
+      },
+      {
+        "file": "noto-serif-vietnamese-400-italic.woff2",
+        "sha256": "4b59ce2a13d696b34950c628aea26585b870169c78719f3d6fb6ad5dce00e4df",
+        "bytes": 5736
+      },
+      {
+        "file": "noto-serif-latin-ext-400-italic.woff2",
+        "sha256": "4851e60df7e67b489609516bdc9f53d3ed8b6090c3e16e149350a88f172a574e",
+        "bytes": 66588
+      },
+      {
+        "file": "noto-serif-latin-400-italic.woff2",
+        "sha256": "a7386f772de25b62a3a449fa5d9f3e09916b65cf6a6dfc52f5a103c276fee157",
+        "bytes": 15664
+      },
+      {
+        "file": "noto-serif-vietnamese-700-normal.woff2",
+        "sha256": "e2c65dbf3abb07aee564c409257b942d3baedc2f4fe2f585ae88bf3d821503fc",
+        "bytes": 5820
+      },
+      {
+        "file": "noto-serif-latin-ext-700-normal.woff2",
+        "sha256": "52c9361ebb521542e71e5a11aa5683ab3bbd8df5428888e95786478bb1377cba",
+        "bytes": 65496
+      },
+      {
+        "file": "noto-serif-latin-700-normal.woff2",
+        "sha256": "0d0b440760c93e6fec440ad438d10cea6c70367a0f5ecfcfa15cef0a85c67093",
+        "bytes": 15232
+      },
+      {
+        "file": "noto-serif-vietnamese-700-italic.woff2",
+        "sha256": "87191559c217768073146c7ef45ea4e7391f586eb7c26abbce189b04ef4acdbd",
+        "bytes": 5872
+      },
+      {
+        "file": "noto-serif-latin-ext-700-italic.woff2",
+        "sha256": "0b34946f322216a1b4e3751a21c6f1f050c1d23016169f456802bcf6b7617620",
+        "bytes": 68016
+      },
+      {
+        "file": "noto-serif-latin-700-italic.woff2",
+        "sha256": "cc89f2cf96acfcf7415d44de050ae7666d44d29acc608e4ef8a19697de6c5f3f",
+        "bytes": 15812
+      }
+    ]
+  },
+  {
+    "id": "inter",
+    "family": "Inter",
+    "version": "5.3.0",
+    "license": "OFL-1.1",
+    "source": "https://registry.npmjs.org/@fontsource/inter/-/inter-5.3.0.tgz",
+    "integrity": "sha512-RofMylZmjlJEfELXeNHFWBRcSs75rGU/6bV2S2jfnvv/3rPXPGe0LgUJTklcHZ9lM4OZmAVFhcJPnACfb91A3g==",
+    "vietnamese": true,
+    "files": [
+      {
+        "file": "inter-vietnamese-400-normal.woff2",
+        "sha256": "547ad9fdaeb0ae43487f4b8a02e47c36553c0c0cb73c8aa98f93b7b615f6b55d",
+        "bytes": 4972
+      },
+      {
+        "file": "inter-latin-ext-400-normal.woff2",
+        "sha256": "6744a7f509ebc6ab220a6cd4ea77e898adf014f03d88dcda5d45d8a9feefb4e9",
+        "bytes": 35000
+      },
+      {
+        "file": "inter-latin-400-normal.woff2",
+        "sha256": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
+        "bytes": 23664
+      },
+      {
+        "file": "inter-vietnamese-400-italic.woff2",
+        "sha256": "37596b8bd3be1dbac808d10c8fa2dc33641a4b98f5f2752f9ded478f105cb161",
+        "bytes": 5132
+      },
+      {
+        "file": "inter-latin-ext-400-italic.woff2",
+        "sha256": "1edee689a85979c6c2f2b5c4d8b2d99994e57b7ac8e7f50d01cf842950a2f554",
+        "bytes": 37592
+      },
+      {
+        "file": "inter-latin-400-italic.woff2",
+        "sha256": "7ea9d2f1274cebee837f0c6eebb426c18fbb2333a6b6da4d02ec5cf47db7fb8e",
+        "bytes": 25040
+      },
+      {
+        "file": "inter-vietnamese-700-normal.woff2",
+        "sha256": "5fafa3829a16d9ea5ac3a67c51e54186353122790b604a3e361f96cab188da8b",
+        "bytes": 5104
+      },
+      {
+        "file": "inter-latin-ext-700-normal.woff2",
+        "sha256": "143f9504f1377012aa3e39c90c4354ef429cb0494b9ac0e1437f1a81e5412236",
+        "bytes": 36244
+      },
+      {
+        "file": "inter-latin-700-normal.woff2",
+        "sha256": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
+        "bytes": 24356
+      },
+      {
+        "file": "inter-vietnamese-700-italic.woff2",
+        "sha256": "c492b913376b7c1ffb2bd9c35e33470938c8fd17537cac0b4c40fa4bfabee6fc",
+        "bytes": 5308
+      },
+      {
+        "file": "inter-latin-ext-700-italic.woff2",
+        "sha256": "d071e4fc8d35e023eb25adc8a3de43c6167cb718d118e413a7bce97d6ab38e26",
+        "bytes": 39068
+      },
+      {
+        "file": "inter-latin-700-italic.woff2",
+        "sha256": "facd8f930c88e4bf79be48afe46671c9dd72f82cf5f4311acc84a48e616ea169",
+        "bytes": 25868
+      }
+    ]
+  },
+  {
+    "id": "source-sans-3",
+    "family": "Source Sans 3",
+    "version": "5.3.1",
+    "license": "OFL-1.1",
+    "source": "https://registry.npmjs.org/@fontsource/source-sans-3/-/source-sans-3-5.3.1.tgz",
+    "integrity": "sha512-O3YxvbotUOgYI2Zx0bBcEMNjnwitRf9P2+9pd54sMoux1NHrdXnMwZusw2P78lFhEzOPN4glOEQmX0ASaS68uA==",
+    "vietnamese": true,
+    "files": [
+      {
+        "file": "source-sans-3-vietnamese-400-normal.woff2",
+        "sha256": "06d1ea08ca0f42e1eba33fb67670d3aa24f0a5bc14f5076094f2e4c43790929d",
+        "bytes": 6216
+      },
+      {
+        "file": "source-sans-3-latin-ext-400-normal.woff2",
+        "sha256": "f5706bb057951632456ecbc496dfd01f0e1598718cb31c464c74a6b1fe79c837",
+        "bytes": 33024
+      },
+      {
+        "file": "source-sans-3-latin-400-normal.woff2",
+        "sha256": "0f73f35e08cde0a2f10c109c6e01d71459d97e4099ecd9a50f1b6c0209e4de2b",
+        "bytes": 15696
+      },
+      {
+        "file": "source-sans-3-vietnamese-400-italic.woff2",
+        "sha256": "db664d97d45a6a62504598d6bc97a1e4e67a1f4e44caf59ba808760eaa1baba2",
+        "bytes": 6376
+      },
+      {
+        "file": "source-sans-3-latin-ext-400-italic.woff2",
+        "sha256": "97f4d6bf2b17b55107975f652bfe47e4443c261cae6a022482611a6c5c8cf7af",
+        "bytes": 32208
+      },
+      {
+        "file": "source-sans-3-latin-400-italic.woff2",
+        "sha256": "3c230c03425a2866e4b57954f3173fc149dba2634e9ee32c681b41d96c7f06fe",
+        "bytes": 15808
+      },
+      {
+        "file": "source-sans-3-vietnamese-700-normal.woff2",
+        "sha256": "16b08bc821a9a93bc3c7379c41801edb0a35806e1eac54630467a7439ca8ca6c",
+        "bytes": 6136
+      },
+      {
+        "file": "source-sans-3-latin-ext-700-normal.woff2",
+        "sha256": "6a9fd74275186fc7c5019796401ac280d2cdd19afc6cbb1ae9af481cbda9d25c",
+        "bytes": 32956
+      },
+      {
+        "file": "source-sans-3-latin-700-normal.woff2",
+        "sha256": "ae35266f2ab0d5314ff9a04127931eb26c793e4f1269bb240046d4d2db4b7bb1",
+        "bytes": 15596
+      },
+      {
+        "file": "source-sans-3-vietnamese-700-italic.woff2",
+        "sha256": "c9c117b60f38b2bdf91fdbcd43db8cddef6ebdfd4d4d4bf6606629ede60fda5b",
+        "bytes": 6440
+      },
+      {
+        "file": "source-sans-3-latin-ext-700-italic.woff2",
+        "sha256": "ac0e3d0bc0746cd13f43f58ba71ce738cf49620f1e6db45e5de30a91d93ceacb",
+        "bytes": 32252
+      },
+      {
+        "file": "source-sans-3-latin-700-italic.woff2",
+        "sha256": "278bb60943203eddcd659e417535935c7a87b45bad124aa7e17b58360a03d533",
+        "bytes": 15776
+      }
+    ]
+  },
+  {
+    "id": "source-serif-4",
+    "family": "Source Serif 4",
+    "version": "5.3.1",
+    "license": "OFL-1.1",
+    "source": "https://registry.npmjs.org/@fontsource/source-serif-4/-/source-serif-4-5.3.1.tgz",
+    "integrity": "sha512-cWcTCXjYYrgF9A67fThVir1VSc0lPEYmwQ6jA4pPt01s2MSCi/maINUcZoCzaqnU8fyUReDO97eGcBUkHgOeug==",
+    "vietnamese": true,
+    "files": [
+      {
+        "file": "source-serif-4-vietnamese-400-normal.woff2",
+        "sha256": "58ec5a4fb3472131b1b6ab1ede668f593381249a05069a79048558aa13ed69f6",
+        "bytes": 6296
+      },
+      {
+        "file": "source-serif-4-latin-ext-400-normal.woff2",
+        "sha256": "78ff74ea29d0cc5594ff9efd5c0a30911691b89e9021e7bcf118b95e285e007f",
+        "bytes": 17844
+      },
+      {
+        "file": "source-serif-4-latin-400-normal.woff2",
+        "sha256": "02194deb92d3975dd30e11a3824a1f1db32b48c93654e60560cb81ce8e7b5f95",
+        "bytes": 20088
+      },
+      {
+        "file": "source-serif-4-vietnamese-400-italic.woff2",
+        "sha256": "f8adbfc6f7d1dd3828426793e09fadcb4920ee4c7f3ccbfe918090a9a77d93f7",
+        "bytes": 6356
+      },
+      {
+        "file": "source-serif-4-latin-ext-400-italic.woff2",
+        "sha256": "d06253118f11f443e5799217c5ecaf55f68a1681115fa3a1d947e8ca288e7b8c",
+        "bytes": 18452
+      },
+      {
+        "file": "source-serif-4-latin-400-italic.woff2",
+        "sha256": "882b7c150c29f29d4f8daae6b8dcae8662aac7f28ca34b34615305154136ecfd",
+        "bytes": 20092
+      },
+      {
+        "file": "source-serif-4-vietnamese-700-normal.woff2",
+        "sha256": "5212c78d7db64576b387facf4eaf33ea977816711302ee57d0743e855ca70482",
+        "bytes": 6408
+      },
+      {
+        "file": "source-serif-4-latin-ext-700-normal.woff2",
+        "sha256": "06e2c39d92b45e61e0988b141fdc61632f77e5e7d793e225ee7eb9e307333308",
+        "bytes": 18468
+      },
+      {
+        "file": "source-serif-4-latin-700-normal.woff2",
+        "sha256": "7691c51bc286a9014db0048277d2c3f2ad0a90b533dc8adfb16cb22a95390d39",
+        "bytes": 21716
+      },
+      {
+        "file": "source-serif-4-vietnamese-700-italic.woff2",
+        "sha256": "36c57bd4385dfb712ae97ac26ed409507a09dc196ad40e65022cf2c505c3723d",
+        "bytes": 6520
+      },
+      {
+        "file": "source-serif-4-latin-ext-700-italic.woff2",
+        "sha256": "295d03b2c1d548460fde7b883da9afb68735bce1896ff01968ad9b422430565c",
+        "bytes": 19156
+      },
+      {
+        "file": "source-serif-4-latin-700-italic.woff2",
+        "sha256": "700a80f147fe1cf69dac97c3fe0245efbbff8b46fc41d2d46d6ef0b0a4ab22d8",
+        "bytes": 21484
+      }
+    ]
+  },
+  {
+    "id": "merriweather",
+    "family": "Merriweather",
+    "version": "5.3.0",
+    "license": "OFL-1.1",
+    "source": "https://registry.npmjs.org/@fontsource/merriweather/-/merriweather-5.3.0.tgz",
+    "integrity": "sha512-9LpPsNTYzRALj468Uj1K9Usl5eXk991L/kKmcpdWbTF1na9NfMyAXMgUABlMReViU1MYBz9kJ8jEzEOtX9qGDg==",
+    "vietnamese": true,
+    "files": [
+      {
+        "file": "merriweather-vietnamese-400-normal.woff2",
+        "sha256": "5343bf4c31a643c573439ef85c587095b558716fe29d63ec4c53078200d2ea2f",
+        "bytes": 6664
+      },
+      {
+        "file": "merriweather-latin-ext-400-normal.woff2",
+        "sha256": "be42f8d64ab6410fd300c4d352d9a0943cc1c3b4eb74016b73bcf6b252d74ac5",
+        "bytes": 42952
+      },
+      {
+        "file": "merriweather-latin-400-normal.woff2",
+        "sha256": "66f5bd22d738a801a9e58d71920559743b0baaced04be299e3c4feca3dce3556",
+        "bytes": 49168
+      },
+      {
+        "file": "merriweather-vietnamese-400-italic.woff2",
+        "sha256": "86836c92783e67552a95910694ca7da5ba5d0c305fef84b6ef16c4b803906989",
+        "bytes": 7308
+      },
+      {
+        "file": "merriweather-latin-ext-400-italic.woff2",
+        "sha256": "ac83208e33a7c529dcb22b5f72951bab1e129db035176a584c8f5d68597e6098",
+        "bytes": 44924
+      },
+      {
+        "file": "merriweather-latin-400-italic.woff2",
+        "sha256": "051559ee0644cd647c8f654cffea1d1a5ce601e573af21d0984528563fb476f6",
+        "bytes": 51836
+      },
+      {
+        "file": "merriweather-vietnamese-700-normal.woff2",
+        "sha256": "ffb524044bbe0844e3751f9df121587a08ecc86f6a7301b5a6c03614b01373b2",
+        "bytes": 6660
+      },
+      {
+        "file": "merriweather-latin-ext-700-normal.woff2",
+        "sha256": "c4d28d6ee3414f8e0482f1acd62a35ea6409a2447c427191bcfa2f4f4ee670ff",
+        "bytes": 42880
+      },
+      {
+        "file": "merriweather-latin-700-normal.woff2",
+        "sha256": "4e1ab49396c02be0d9a2a25eed7bc73781c047d85fcb5dfc2889873eaf992b09",
+        "bytes": 48660
+      },
+      {
+        "file": "merriweather-vietnamese-700-italic.woff2",
+        "sha256": "e166c915f97e14dfa8b2b23a27f006e1f9fa0d5638ee79380c89dd8da0138061",
+        "bytes": 7336
+      },
+      {
+        "file": "merriweather-latin-ext-700-italic.woff2",
+        "sha256": "6817fcf8183ce3be522ffb9f730cbc851c176456b30a43ec5b8aafd1a514591e",
+        "bytes": 44944
+      },
+      {
+        "file": "merriweather-latin-700-italic.woff2",
+        "sha256": "e5adfc7eac419ec5624f00612ff7d27f0e5d4bfd898cddc88b610e9e533b641c",
+        "bytes": 51308
+      }
+    ]
+  },
+  {
+    "id": "nunito",
+    "family": "Nunito",
+    "version": "5.3.0",
+    "license": "OFL-1.1",
+    "source": "https://registry.npmjs.org/@fontsource/nunito/-/nunito-5.3.0.tgz",
+    "integrity": "sha512-vw9TaTQJ/zpEpKrsODuPmOvaVjXgdda6B+xXA4YqjrdeJ62MLgVoDerdRXFQHyBnSCt2yQ2nHKCHPP/Pv7Xq4Q==",
+    "vietnamese": true,
+    "files": [
+      {
+        "file": "nunito-vietnamese-400-normal.woff2",
+        "sha256": "2a755616268a9285541121f14f690f92bea32e19227ab20c9db3aebc630a57af",
+        "bytes": 6120
+      },
+      {
+        "file": "nunito-latin-ext-400-normal.woff2",
+        "sha256": "67250a41de218bef49c04ea88c3d73c5756ad750a182209a560e1a521323a680",
+        "bytes": 15888
+      },
+      {
+        "file": "nunito-latin-400-normal.woff2",
+        "sha256": "a5906e15ceb68f73d3b2c2076b4057c3f6ed401186d56283b45ce12944ca0735",
+        "bytes": 16316
+      },
+      {
+        "file": "nunito-vietnamese-400-italic.woff2",
+        "sha256": "85066914fbc9b432595eec7f0eaadc95e727056eadddb5746ab4cd408e63833e",
+        "bytes": 6584
+      },
+      {
+        "file": "nunito-latin-ext-400-italic.woff2",
+        "sha256": "dc974662eb582e44aef9f36fcb97513555127d11e25ade94cff6ffdba7d15941",
+        "bytes": 16864
+      },
+      {
+        "file": "nunito-latin-400-italic.woff2",
+        "sha256": "983e9c4b4a8f3bb81190009facbccbe5ecf9f55a758ae95c4759a00f715312d1",
+        "bytes": 17140
+      },
+      {
+        "file": "nunito-vietnamese-700-normal.woff2",
+        "sha256": "0e29c28c9a442387fe5e98ca62a66dfe2bfb7b1c873ee9d081b42f0565af8858",
+        "bytes": 5960
+      },
+      {
+        "file": "nunito-latin-ext-700-normal.woff2",
+        "sha256": "0a4e4a02e13c6b36cf2a3ce236cc5ad8c0b93352fc5fb380860161557a9b199e",
+        "bytes": 15820
+      },
+      {
+        "file": "nunito-latin-700-normal.woff2",
+        "sha256": "fa89300b9bbb3bd0f60d6991aa055965d98e2ccca27bf8688fe0c39cdc796846",
+        "bytes": 16228
+      },
+      {
+        "file": "nunito-vietnamese-700-italic.woff2",
+        "sha256": "784830c09d2f707e06ad780f36c2d018d0c7c4d292c16a3d4cd4e6dd763a047d",
+        "bytes": 6280
+      },
+      {
+        "file": "nunito-latin-ext-700-italic.woff2",
+        "sha256": "5bb01a58beb2f2a6d4cb6cd6983bcc9ac43c2c7dcf851384635e7603dde60102",
+        "bytes": 16736
+      },
+      {
+        "file": "nunito-latin-700-italic.woff2",
+        "sha256": "e666bd4b48ad20e5385e1f1ec1607d68b85380cfe04064fbb5a2bfdc8200deaf",
+        "bytes": 17148
+      }
+    ]
+  },
+  {
+    "id": "poppins",
+    "family": "Poppins",
+    "version": "5.3.0",
+    "license": "OFL-1.1",
+    "source": "https://registry.npmjs.org/@fontsource/poppins/-/poppins-5.3.0.tgz",
+    "integrity": "sha512-cms1nM7U6SN8epIV1WMVOV8VsA645aSm3wHfzIQnkk188U341ThbJGSl2Sv54V29gnDbT2arMPfLzvVIIVCceQ==",
+    "vietnamese": false,
+    "files": [
+      {
+        "file": "poppins-latin-ext-400-normal.woff2",
+        "sha256": "0b1fcab42c18b69bcfe9ce4799fcbff5af1621c53ffcfdc4723c6f5ec4ee3ffb",
+        "bytes": 5644
+      },
+      {
+        "file": "poppins-latin-400-normal.woff2",
+        "sha256": "7d93459d86585bfcdbb7e0376056226adb25821ee54b96236fe2123e9560929f",
+        "bytes": 7884
+      },
+      {
+        "file": "poppins-latin-ext-400-italic.woff2",
+        "sha256": "1e91b430ebe5aa347934e70dcd76ca3c594e34d41d14ba3e2f1a7e1dcbc0cfc6",
+        "bytes": 5964
+      },
+      {
+        "file": "poppins-latin-400-italic.woff2",
+        "sha256": "50d0c1742d80ac71f4cde20e8c04d41a24806af342831f479938b527fbff0972",
+        "bytes": 8668
+      },
+      {
+        "file": "poppins-latin-ext-700-normal.woff2",
+        "sha256": "ccfd87f69ef00d811da3d06488cec4e79ec99d289cfbcbe4be42031cecae775a",
+        "bytes": 5432
+      },
+      {
+        "file": "poppins-latin-700-normal.woff2",
+        "sha256": "9338e65fc077355c7a87ae0d64cc101e23b9bf8ad78ae65f0f319c857311b526",
+        "bytes": 7816
+      },
+      {
+        "file": "poppins-latin-ext-700-italic.woff2",
+        "sha256": "4c05ae2d20c308c3b949b4578256e5438d0af62a7d32ac6dfcc63a230246adb0",
+        "bytes": 5860
+      },
+      {
+        "file": "poppins-latin-700-italic.woff2",
+        "sha256": "4b0864712c6e7ca75f8c003f7bc1a9270af33d6becd4119463771593274c48d2",
+        "bytes": 8596
+      }
+    ]
+  },
+  {
+    "id": "playfair-display",
+    "family": "Playfair Display",
+    "version": "5.3.0",
+    "license": "OFL-1.1",
+    "source": "https://registry.npmjs.org/@fontsource/playfair-display/-/playfair-display-5.3.0.tgz",
+    "integrity": "sha512-uJSABalvdWc10fEPppQjQocamT21LEyRfzzWfRfqbkPz+sRv+kKpYDKyluBUskvJREkJTos9epj1WjQROGu99Q==",
+    "vietnamese": true,
+    "files": [
+      {
+        "file": "playfair-display-vietnamese-400-normal.woff2",
+        "sha256": "8e05ed367ad11305be595bd17e48eea6ada9303a6414924563ceb72534342f76",
+        "bytes": 5584
+      },
+      {
+        "file": "playfair-display-latin-ext-400-normal.woff2",
+        "sha256": "b13dce34203d893eb00980383bc5abf8b75c9eb1f59c3a630e9fc8baf2e9984f",
+        "bytes": 12336
+      },
+      {
+        "file": "playfair-display-latin-400-normal.woff2",
+        "sha256": "1fe9ad5d8b2ebd8ecb8fbd05bed1e3fdfa52dae3f1a04e1c219918442fe9394d",
+        "bytes": 21856
+      },
+      {
+        "file": "playfair-display-vietnamese-400-italic.woff2",
+        "sha256": "9a08f3c0730f6311b18adadf42797a91900c4bbc32602785ec1e329db5354685",
+        "bytes": 5800
+      },
+      {
+        "file": "playfair-display-latin-ext-400-italic.woff2",
+        "sha256": "b02fdf18a2d7b09f409b01a1ab4afe7b5f7d08926b3c867187398765ea0fb3f1",
+        "bytes": 13668
+      },
+      {
+        "file": "playfair-display-latin-400-italic.woff2",
+        "sha256": "eabce94d4a69e439cd050755c31f9894ac8a78f93e58b063c6c01f370474e1de",
+        "bytes": 21884
+      },
+      {
+        "file": "playfair-display-vietnamese-700-normal.woff2",
+        "sha256": "560402596d5f067fab1884bd39cadedbc8da9b01f85e39f134c06fb4d4472f2d",
+        "bytes": 5664
+      },
+      {
+        "file": "playfair-display-latin-ext-700-normal.woff2",
+        "sha256": "edb9f5d879b30c617698bcc288692c339d5a0a2464a5476f00025195e5cad166",
+        "bytes": 12904
+      },
+      {
+        "file": "playfair-display-latin-700-normal.woff2",
+        "sha256": "28453852ea165c47b5a941be00e418402e1407002ed87507f062a1e316328fe6",
+        "bytes": 23224
+      },
+      {
+        "file": "playfair-display-vietnamese-700-italic.woff2",
+        "sha256": "f7778e86a96a58db7af7f6931575b588e42ecf33f2a58573ad1a4a282650e0fe",
+        "bytes": 5972
+      },
+      {
+        "file": "playfair-display-latin-ext-700-italic.woff2",
+        "sha256": "8af70f52c55bb5cd12b43f2096f926280b099def7334690934282435b16ff18d",
+        "bytes": 14128
+      },
+      {
+        "file": "playfair-display-latin-700-italic.woff2",
+        "sha256": "de2f4041e7ef84f418bd0144484e521e8df849aff47762230c981704b9661877",
+        "bytes": 23196
+      }
+    ]
+  },
+  {
+    "id": "lora",
+    "family": "Lora",
+    "version": "5.3.0",
+    "license": "OFL-1.1",
+    "source": "https://registry.npmjs.org/@fontsource/lora/-/lora-5.3.0.tgz",
+    "integrity": "sha512-OK1g1z01rHVPqO5aw/FOIoDqc46KKYZdgL3NOLkxLWDk6QhDHhdr/h2BV1cke6gTvR1tzpDfdKyUkGsC+sQLeQ==",
+    "vietnamese": true,
+    "files": [
+      {
+        "file": "lora-vietnamese-400-normal.woff2",
+        "sha256": "b30c3c155e2f2300aad1090dddc1965a6db52b0e48c840eba4a1f72cdb574ba6",
+        "bytes": 5292
+      },
+      {
+        "file": "lora-latin-ext-400-normal.woff2",
+        "sha256": "525551030c504c0eb42d71b48ce10027e4431bd405d6cd04c468a535ce8d961b",
+        "bytes": 12016
+      },
+      {
+        "file": "lora-latin-400-normal.woff2",
+        "sha256": "ac079950fd9885261c0f73d9e87233f31b5427333ce0eb20e26c119458493c40",
+        "bytes": 21148
+      },
+      {
+        "file": "lora-vietnamese-400-italic.woff2",
+        "sha256": "a506cef75e0506008fa1d8d34bc1a6eac5e7a2823ae8560c8344f1592a8f01d9",
+        "bytes": 5536
+      },
+      {
+        "file": "lora-latin-ext-400-italic.woff2",
+        "sha256": "3bb65e234cd07a69127592cafd08ce4242a1a4ace24dcc4c466881693fc74867",
+        "bytes": 12460
+      },
+      {
+        "file": "lora-latin-400-italic.woff2",
+        "sha256": "723cc14fe86bc9fadb2f5f34efb421d246edb240a18d2a7828d2edc041d79996",
+        "bytes": 22756
+      },
+      {
+        "file": "lora-vietnamese-700-normal.woff2",
+        "sha256": "c6195d771bdd65f6d08633c6eef7320f1d5136030ed0a94c08b7a77cd8583690",
+        "bytes": 5288
+      },
+      {
+        "file": "lora-latin-ext-700-normal.woff2",
+        "sha256": "eacd7ecd09a1b5cc2706867f2505fb139825c3db70b17123538565fb723d0000",
+        "bytes": 11968
+      },
+      {
+        "file": "lora-latin-700-normal.woff2",
+        "sha256": "c05fd5289492ed310ed882259b944ca5287e76e572a65d92d3941f9f44f0342a",
+        "bytes": 21044
+      },
+      {
+        "file": "lora-vietnamese-700-italic.woff2",
+        "sha256": "5c68d3fecc8d73c2c2b8cb6f8da902641aaa5ac68de925088048690728c0429b",
+        "bytes": 5552
+      },
+      {
+        "file": "lora-latin-ext-700-italic.woff2",
+        "sha256": "c722b8661fe24d9e8b5a4461b686cd9168fd2cf6ebcc1c8bc9191ba6eca2ef7d",
+        "bytes": 12260
+      },
+      {
+        "file": "lora-latin-700-italic.woff2",
+        "sha256": "5be7722fced443a25698c6f77d12a04a2cffa921771d81f2d6f5516a381f134b",
+        "bytes": 22256
+      }
+    ]
+  },
+  {
+    "id": "quicksand",
+    "family": "Quicksand",
+    "version": "5.3.0",
+    "license": "OFL-1.1",
+    "source": "https://registry.npmjs.org/@fontsource/quicksand/-/quicksand-5.3.0.tgz",
+    "integrity": "sha512-epmMUyXI39f88bZSCyKlHTZqUWg4O7DqrTXOKqsqbVKMLshX9RtIYCUIw+G2nOfEwdIHIjYbeWdwHRcEzRXBRQ==",
+    "vietnamese": true,
+    "files": [
+      {
+        "file": "quicksand-vietnamese-400-normal.woff2",
+        "sha256": "9c223b5010d6e98e85a47526d2f8883ac749ea00bbdf55a1ad3424f8eabafaa0",
+        "bytes": 5244
+      },
+      {
+        "file": "quicksand-latin-ext-400-normal.woff2",
+        "sha256": "db0347bb53f618c0d932a128ee262d847a6e7243110e31f869611d1b63450505",
+        "bytes": 15288
+      },
+      {
+        "file": "quicksand-latin-400-normal.woff2",
+        "sha256": "fee25690fddfdf52d7c88f8460260998c523b762e1a53fc91561b179835e3316",
+        "bytes": 15776
+      },
+      {
+        "file": "quicksand-vietnamese-700-normal.woff2",
+        "sha256": "d47c86e798f2cade8b7d621c34f21c50f6a14346233cd3e56bdddaed14b320e0",
+        "bytes": 5068
+      },
+      {
+        "file": "quicksand-latin-ext-700-normal.woff2",
+        "sha256": "7add3c83f45bfcf4a8d727923089c8a9f2efb3c1d62f49743f6deb402bf7387e",
+        "bytes": 14592
+      },
+      {
+        "file": "quicksand-latin-700-normal.woff2",
+        "sha256": "00bfba44dde0dd81d9296cacc53f0ffa3ceff85997e69abd2891cbb9518ff40e",
+        "bytes": 15124
+      }
+    ]
+  },
+  {
+    "id": "raleway",
+    "family": "Raleway",
+    "version": "5.3.0",
+    "license": "OFL-1.1",
+    "source": "https://registry.npmjs.org/@fontsource/raleway/-/raleway-5.3.0.tgz",
+    "integrity": "sha512-BTWr1I14Ji0DWpS/KCIq/CXcvxXWgMO73gynWpbYv7A5wlPhLevozgRmdPJvZmUf0fhH+Lju+F4nigJ6Ums24A==",
+    "vietnamese": true,
+    "files": [
+      {
+        "file": "raleway-vietnamese-400-normal.woff2",
+        "sha256": "4a5c4ac2798f5c0f19481494607048397fa3e45c2c34d4564842357d0cd98820",
+        "bytes": 7236
+      },
+      {
+        "file": "raleway-latin-ext-400-normal.woff2",
+        "sha256": "e8ab3804b770bc1f6ee998bdcaa28e05d02346654356869ae726469e5148dd0d",
+        "bytes": 17012
+      },
+      {
+        "file": "raleway-latin-400-normal.woff2",
+        "sha256": "2318962e7930f55b45907ee85a6b6165ca3bba437b05ca17068a5c876d3de18b",
+        "bytes": 22408
+      },
+      {
+        "file": "raleway-vietnamese-400-italic.woff2",
+        "sha256": "7aa38e9af06d405fb9d6264ddf465cdd760cfc7b07ae0a416e3ffe8ce1a7927e",
+        "bytes": 7372
+      },
+      {
+        "file": "raleway-latin-ext-400-italic.woff2",
+        "sha256": "9f1160f93f9d5affc94a9e063c48c3b5aa0bd11893ecb52ff831e731d0c3a32f",
+        "bytes": 17468
+      },
+      {
+        "file": "raleway-latin-400-italic.woff2",
+        "sha256": "8ff3768f98c46cf7065282cdf624c8fd880d6336286080766d1405ee47f8a5db",
+        "bytes": 22720
+      },
+      {
+        "file": "raleway-vietnamese-700-normal.woff2",
+        "sha256": "5abab2fa0408991a8861fb4e116dc995257e3fd26adba264572d30fb651f0b32",
+        "bytes": 7272
+      },
+      {
+        "file": "raleway-latin-ext-700-normal.woff2",
+        "sha256": "35df489b3e551b3ecb36b1341c9fe13040cee20b05b779159040a4eadb5c1851",
+        "bytes": 17160
+      },
+      {
+        "file": "raleway-latin-700-normal.woff2",
+        "sha256": "05844cd75b25917a8463edbffc9a952205d327775c54a6697745ababb14a10d7",
+        "bytes": 22696
+      },
+      {
+        "file": "raleway-vietnamese-700-italic.woff2",
+        "sha256": "f36b65758a6c6a2e8f0555846bf7ad59e88e0d1ea2a005567bb83ca7593a2467",
+        "bytes": 7368
+      },
+      {
+        "file": "raleway-latin-ext-700-italic.woff2",
+        "sha256": "2c181690662cc0dbfc6ffe2f4362194d2d180fe17f8e34dd2da3eeb79aed446e",
+        "bytes": 17712
+      },
+      {
+        "file": "raleway-latin-700-italic.woff2",
+        "sha256": "93630c9e7ff7629af6caaa8c74fe3cab29396dac32b2d3685e708d39f701c071",
+        "bytes": 23052
+      }
+    ]
+  },
+  {
+    "id": "oswald",
+    "family": "Oswald",
+    "version": "5.3.0",
+    "license": "OFL-1.1",
+    "source": "https://registry.npmjs.org/@fontsource/oswald/-/oswald-5.3.0.tgz",
+    "integrity": "sha512-16r2aHActe0pH+9FLdk/74/YxXM7HpGak05kAzx3RvSToiJwGvyhv6GvckPz+YuZmvL1nxWbEop2jAXRcXYPRg==",
+    "vietnamese": true,
+    "files": [
+      {
+        "file": "oswald-vietnamese-400-normal.woff2",
+        "sha256": "1356ffbf1775f5277b33d98fe88ac4296fc81940395204b7ba401be54c66ac13",
+        "bytes": 4068
+      },
+      {
+        "file": "oswald-latin-ext-400-normal.woff2",
+        "sha256": "6d476422160d95b77d171000b7e8cc5cfd42f1dcb8f89b4d6350c8631a5fe0a3",
+        "bytes": 11624
+      },
+      {
+        "file": "oswald-latin-400-normal.woff2",
+        "sha256": "e902b779e43944c300cf8ae5e4a1affa68cb8a823fd263dd2f479c4cdfbd213c",
+        "bytes": 12248
+      },
+      {
+        "file": "oswald-vietnamese-700-normal.woff2",
+        "sha256": "915d954b1525a17b20d6dd9344f3cca74a4931080de5721958b2f9a049461496",
+        "bytes": 4192
+      },
+      {
+        "file": "oswald-latin-ext-700-normal.woff2",
+        "sha256": "ceb8c34b47b9e706ebbb402ca2db8055adea563a417590090bd5ac42df3c8272",
+        "bytes": 11980
+      },
+      {
+        "file": "oswald-latin-700-normal.woff2",
+        "sha256": "aae665c75af89ea7cb7d8ccc8b0911ea72267442ebcd84f6e3efa041ad3b3c16",
+        "bytes": 12672
+      }
+    ]
+  },
+  {
+    "id": "dm-sans",
+    "family": "DM Sans",
+    "version": "5.3.0",
+    "license": "OFL-1.1",
+    "source": "https://registry.npmjs.org/@fontsource/dm-sans/-/dm-sans-5.3.0.tgz",
+    "integrity": "sha512-lYJtMXXO28q1z+yz+z8XKd0s4hXaa9QdkETzkyD760sidCv5heI86weYA0sx0Nc4pAMAQTUuyf4gO44cYKKS9g==",
+    "vietnamese": false,
+    "files": [
+      {
+        "file": "dm-sans-latin-ext-400-normal.woff2",
+        "sha256": "962730c6ff7595f9499b0d963a3bccb2139d793f0fb31fbd87aed1881c020e0a",
+        "bytes": 7364
+      },
+      {
+        "file": "dm-sans-latin-400-normal.woff2",
+        "sha256": "4ab51eb2cd7305d177187908d6397474d4520663f6c6e572feb0a64f4fa80006",
+        "bytes": 14200
+      },
+      {
+        "file": "dm-sans-latin-ext-400-italic.woff2",
+        "sha256": "db30615bc41c43b0c215a907254296fe7ac9215b20d04ed609ce7cdbc91c114f",
+        "bytes": 8128
+      },
+      {
+        "file": "dm-sans-latin-400-italic.woff2",
+        "sha256": "5da946c1525e99ad130ac74ad021cb4f85a8be57ee167969ce4573bff1d84f10",
+        "bytes": 15140
+      },
+      {
+        "file": "dm-sans-latin-ext-700-normal.woff2",
+        "sha256": "f6640907b94df0d227f26e2fcb6db2497d6c44c4b68f731ea1e06f5b45e2e91b",
+        "bytes": 7452
+      },
+      {
+        "file": "dm-sans-latin-700-normal.woff2",
+        "sha256": "35c5efa0e5daa52ee5c6500f5be354bf751fb65c4e49e1d6806c6eb5883e8fe9",
+        "bytes": 14348
+      },
+      {
+        "file": "dm-sans-latin-ext-700-italic.woff2",
+        "sha256": "55970fa485beb75f913a101a2756a5fc43fe64bcac3d9c07efd8f0dab520a2d2",
+        "bytes": 8172
+      },
+      {
+        "file": "dm-sans-latin-700-italic.woff2",
+        "sha256": "7f07b05e2297ea9295c9f93a950b00adf085806f4b7196ce7bf241efdea83387",
+        "bytes": 15224
+      }
+    ]
+  },
+  {
+    "id": "work-sans",
+    "family": "Work Sans",
+    "version": "5.3.0",
+    "license": "OFL-1.1",
+    "source": "https://registry.npmjs.org/@fontsource/work-sans/-/work-sans-5.3.0.tgz",
+    "integrity": "sha512-3cKV28+bEiLGdyOl0VgEGCFWE1XdZJu/K+nH4Jt76XC3T//XrRtm2EF7jA61GSMIy8sYp6ZFTE01nD3lLaBV9A==",
+    "vietnamese": true,
+    "files": [
+      {
+        "file": "work-sans-vietnamese-400-normal.woff2",
+        "sha256": "dd780ff7f679354e436b1e5b52c89e4843500e7ec36bb237e5c1d73fc89ef149",
+        "bytes": 5020
+      },
+      {
+        "file": "work-sans-latin-ext-400-normal.woff2",
+        "sha256": "7b2538119da8724c4678021a93a1b1959c0d9c99444e3c6871381ec89fba5949",
+        "bytes": 15296
+      },
+      {
+        "file": "work-sans-latin-400-normal.woff2",
+        "sha256": "418b06936717d2e9b6c7a1fb61acb7e2f40030be4b230452f96505230e7b6b41",
+        "bytes": 19900
+      },
+      {
+        "file": "work-sans-vietnamese-400-italic.woff2",
+        "sha256": "af2340bc34c3009ce0514be36d5ed877df9b1441f3a1d910da2a19ea293c5fa7",
+        "bytes": 4900
+      },
+      {
+        "file": "work-sans-latin-ext-400-italic.woff2",
+        "sha256": "ee4e4d79c8d24469e8657c63ed625db69d455df388302015807c6164092ffce1",
+        "bytes": 13840
+      },
+      {
+        "file": "work-sans-latin-400-italic.woff2",
+        "sha256": "5606e3c83b0f0ddd405b9e931ec2fa01c52942b0d39a740afa9471de55a8863e",
+        "bytes": 18996
+      },
+      {
+        "file": "work-sans-vietnamese-700-normal.woff2",
+        "sha256": "4e9c8f3d4c7f0a450e6b6a44267703df393b072cb11f02f3dd141e95c18effda",
+        "bytes": 5392
+      },
+      {
+        "file": "work-sans-latin-ext-700-normal.woff2",
+        "sha256": "b7c35cff11db7f3ad72fe2176036f4c9c084656fbc3615acb87767b5fdc0b00c",
+        "bytes": 16168
+      },
+      {
+        "file": "work-sans-latin-700-normal.woff2",
+        "sha256": "c1e51267967030c3d8893931aa3b2e087b9caf44332cf7c384f4f4c22da0dadc",
+        "bytes": 20840
+      },
+      {
+        "file": "work-sans-vietnamese-700-italic.woff2",
+        "sha256": "ca44ff70cb5010536e66772c9a48f3bd38a590f8e1e26050f612077ab42af518",
+        "bytes": 5308
+      },
+      {
+        "file": "work-sans-latin-ext-700-italic.woff2",
+        "sha256": "ab6c719a3db7fa4308c6a3c8a8b6247cad171d1aaf5f5173e94bb491e791d593",
+        "bytes": 14544
+      },
+      {
+        "file": "work-sans-latin-700-italic.woff2",
+        "sha256": "007fd9077386a2efc1905642899f07fc079d4507641f4805c50778d13c43fd2b",
+        "bytes": 19884
+      }
+    ]
+  },
+  {
+    "id": "eb-garamond",
+    "family": "EB Garamond",
+    "version": "5.3.0",
+    "license": "OFL-1.1",
+    "source": "https://registry.npmjs.org/@fontsource/eb-garamond/-/eb-garamond-5.3.0.tgz",
+    "integrity": "sha512-VplwHpB8FLuzl+4G5LDci1b3Z4SghiuXH8XEgaxjnOb5aue5mEt1njmDKeO6iyLeGa73LffU7PC7hzncLRx0ZA==",
+    "vietnamese": true,
+    "files": [
+      {
+        "file": "eb-garamond-vietnamese-400-normal.woff2",
+        "sha256": "55260ab843660e4c4b150d5b36cecc66425d7e53fb3ad86f99347d2a75811a61",
+        "bytes": 6204
+      },
+      {
+        "file": "eb-garamond-latin-ext-400-normal.woff2",
+        "sha256": "9a1335bd850842fd21a977a8e8a1249e20b3ed7cd405f18ba1d2177044e9a8ea",
+        "bytes": 56964
+      },
+      {
+        "file": "eb-garamond-latin-400-normal.woff2",
+        "sha256": "912929dba0faab5e151849ea5e988adba3080ad6d2bcc4dbff27aa427896498d",
+        "bytes": 23820
+      },
+      {
+        "file": "eb-garamond-vietnamese-400-italic.woff2",
+        "sha256": "7b8ef3e70791929569af845b202150cdf8165f2a6a50ffef49cf897bde9b8c7a",
+        "bytes": 6268
+      },
+      {
+        "file": "eb-garamond-latin-ext-400-italic.woff2",
+        "sha256": "a7aad7b598be80caf14221e4b3066676537a2010bb51c1609e6b68973adb01d7",
+        "bytes": 45468
+      },
+      {
+        "file": "eb-garamond-latin-400-italic.woff2",
+        "sha256": "fc5851c4466e73bec048bb62d65f8abadf70d602816687e6d364214e35fa8abb",
+        "bytes": 25388
+      },
+      {
+        "file": "eb-garamond-vietnamese-700-normal.woff2",
+        "sha256": "64ebb822c0b9fa62cc14055e750a8c5250265b93837107e59b4ae086d3419a1e",
+        "bytes": 6460
+      },
+      {
+        "file": "eb-garamond-latin-ext-700-normal.woff2",
+        "sha256": "33db13f493e46192e13da59d5aac5c2dd19d6de441ecd0fae47098616e27e2da",
+        "bytes": 63560
+      },
+      {
+        "file": "eb-garamond-latin-700-normal.woff2",
+        "sha256": "ae7cef029eea959654a474fbcaa2c202f205abfca29caaef62e9a0019c3c8370",
+        "bytes": 25292
+      },
+      {
+        "file": "eb-garamond-vietnamese-700-italic.woff2",
+        "sha256": "6eb1897f13a0e673c1e70d2ffb54517377397b999ce494fb26f8def3f8845b8e",
+        "bytes": 6492
+      },
+      {
+        "file": "eb-garamond-latin-ext-700-italic.woff2",
+        "sha256": "a39004b5d4096f6ff6a9dcf01c56bcded17fcd80e5d5caf650cb61ba21a7a987",
+        "bytes": 49388
+      },
+      {
+        "file": "eb-garamond-latin-700-italic.woff2",
+        "sha256": "018599ef841106727b93f494622bb55782ed532458eed143c02766faf27dc951",
+        "bytes": 26900
+      }
+    ]
+  }
+]

@@ -1,0 +1,44 @@
+{
+  "name": "converge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "overrides": {
+    "esbuild": "0.28.2"
+  },
+  "scripts": {
+    "postinstall": "node infra/scripts/patch-y-tiptap-selection.mjs",
+    "dev": "concurrently -k -n api,web -c cyan,green \"npm run dev -w @converge/server\" \"npm run dev -w @converge/web\"",
+    "dev:local-ai": "node infra/scripts/dev-local-ai.mjs",
+    "ai:quality-train": "node experiments/converge-quality/semantic-train.mjs",
+    "ai:quality-performance": "node experiments/converge-quality/performance.mjs",
+    "llm:verify": "node experiments/converge-llm/evaluate.mjs",
+    "arsm:deep-v2": "node experiments/arsm-deep/v2/run.mjs",
+    "build": "npm run build -w @converge/server && npm run build -w @converge/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "start:api": "npm start -w @converge/server",
+    "start:web": "npm start -w @converge/web",
+    "ai:semantic-next-train": "node experiments/converge-quality/semantic-next/train.mjs",
+    "ai:semantic-next-evaluate": "node experiments/converge-quality/semantic-next/evaluate.mjs",
+    "ai:semantic-next-assist": "node experiments/converge-quality/semantic-next/assist.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@types/node": "^24.0.0",
+    "concurrently": "^9.2.1",
+    "fake-indexeddb": "^6.2.5",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.0",
+    "ws": "^8.23.0"
+  }
+}
