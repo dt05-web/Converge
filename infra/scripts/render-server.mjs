@@ -2,7 +2,8 @@ import { createServer, request as forward } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { Worker } from 'node:worker_threads';
 import { once } from 'node:events';
-import { buildApp } from '../../apps/server/dist/app.js';
+import { randomUUID } from 'node:crypto';
+import { buildApp, hashPassword } from '../../apps/server/dist/app.js';
 
 function isSocket(url) {
   const path = url.split('?')[0];
@@ -52,16 +53,31 @@ export async function startWeb() {
 
 async function start() {
   const env = process.env;
-  if (env.NODE_ENV !== 'production' || !env.RENDER_EXTERNAL_URL || !env.ASSET_DATA_DIR || !env.SMTP_HOST) {
-    throw new Error('Render requires production configuration, storage and SMTP.');
+  if (env.NODE_ENV !== 'production' || !env.RENDER_EXTERNAL_URL || !env.ASSET_DATA_DIR ||
+      (!env.SMTP_HOST && env.CONVERGE_DISABLE_ASSET_WRITES !== '1')) {
+    throw new Error('Render requires production configuration, storage and SMTP or demo mode.');
   }
   env.PUBLIC_ORIGIN = env.RENDER_EXTERNAL_URL;
   env.TRUST_PROXY = 'true';
-  const { app, config } = await buildApp();
+  const { app, config, db } = await buildApp();
   let web;
   let server;
   try {
     await app.ready();
+    if (env.CONVERGE_DISABLE_ASSET_WRITES === '1' && !env.SMTP_HOST) {
+      const accounts = [
+        ['editor@converge.example', 'Editor', env.DEMO_EDITOR_PASSWORD],
+        ['reviewer@converge.example', 'Reviewer', env.DEMO_REVIEWER_PASSWORD],
+      ];
+      if (accounts.some(([, , password]) => !password || password.length < 32 || password.length > 128) ||
+          accounts[0][2] === accounts[1][2]) throw new Error('Set distinct random demo passwords.');
+      for (const [email, name, password] of accounts) {
+        await db.query(
+          'INSERT INTO users(id,email,name,password_hash,email_verified_at) VALUES($1,$2,$3,$4,now()) ON CONFLICT(email) DO NOTHING',
+          [randomUUID(), email, name, await hashPassword(password)],
+        );
+      }
+    }
     web = await startWeb();
     server = createGateway(app, web.handle);
     await new Promise((resolve, reject) => {

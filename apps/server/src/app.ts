@@ -45,6 +45,7 @@ import {checkedRichTemplate,readChip} from '@converge/shared';
 import {fetchLinkPreview} from './link-preview.js';
 import { checkOrigin, currentUser, documentGrant, documentPermissions, documentRole, hashPassword, hashToken, HttpError, rateLimitKey, requireOwner, requireWrite, sessionCookie, createSession, setSessionCookie, verifyPassword, type Role, type User } from './security.js';
 
+export { hashPassword };
 const email = accountEmailSchema.transform(value => value.toLowerCase());
 const credentials = z.object({ email,password:z.string().min(10).max(128) });
 const otp = z.string().regex(/^\d{6}$/);
