@@ -21,6 +21,24 @@ type Conversation={id:string;title:string;turns:Turn[];updatedAt:string;expiresA
 type Doc={id:string;title:string;updatedAt:string;canCopy:boolean};
 const route='/api/workspace-assistant',limit=200;
 const fold=(text:string)=>text.normalize('NFD').replace(/\p{M}/gu,'').replace(/[đĐ]/gu,'d').toLowerCase().replace(/[^a-z0-9]+/gu,' ').trim();
+function localChatAnswer(request:string,modelAvailable:boolean):string|null{
+ const text=fold(request);
+ if(/^(?:(?:xin )?chao(?: ban| tro ly| converge ai| buoi sang| buoi chieu| buoi toi)?|hi(?: there)?|hello(?: ban)?)(?: nhe| nha| a| oi)?$/u.test(text)){
+  return 'Chào bạn! Mình là Converge AI. Bạn muốn tìm tài liệu, xem thông tin đã ghi nhớ hay lập dàn ý khóa luận?';
+ }
+ if(/^(?:cam on(?: ban| nhe| ban nhe)?|thanks|thank you)$/u.test(text))return 'Rất vui được giúp bạn!';
+ if(/^(?:ban la ai|ban ten gi|ban co the lam gi|ban lam duoc gi|converge ai la gi)$/u.test(text)){
+  return 'Mình là Converge AI. Bạn có thể tìm tài liệu theo tên hoặc nội dung, xem bộ nhớ cá nhân và tra cứu nghiên cứu qua Crossref. Để hỏi về một tài liệu cụ thể, hãy mở tài liệu đó và chọn AI.';
+ }
+ if(modelAvailable)return null;
+ if(/^(?:(?:hay |ban )?giai thich (?:ve )?crdt(?: mot cach de hieu| de hieu| cho toi)?|crdt (?:la gi|hoat dong nhu the nao))$/u.test(text)){
+  return 'CRDT là cấu trúc dữ liệu giúp các bản sao đồng bộ sau khi nhiều người chỉnh sửa cùng lúc. Ví dụ, hai người cùng thêm chữ khi mất mạng. Khi kết nối lại, hệ thống trao đổi các thay đổi và áp dụng quy tắc hợp nhất để cả hai thấy cùng một nội dung. Nếu cả hai sửa cùng một số, kết quả vẫn cần được kiểm tra vì CRDT không tự hiểu ý định của từng người.';
+ }
+ if(/^(?:hay )?(?:goi y|lap|tao|viet|cho toi) (?:mot )?dan y (?:bao cao )?(?:khoa luan|do an)(?: tot nghiep)?$/u.test(text)){
+  return 'Bạn có thể chia báo cáo khóa luận thành 5 phần.\n\n1. **Mở đầu** – Nêu vấn đề, mục tiêu và phạm vi.\n2. **Cơ sở lý thuyết** – Trình bày công nghệ và các công trình liên quan.\n3. **Phân tích và thiết kế** – Mô tả yêu cầu, kiến trúc và dữ liệu.\n4. **Triển khai và đánh giá** – Nêu cách thực hiện, kịch bản kiểm thử và kết quả đo.\n5. **Kết luận** – Tổng kết kết quả, hạn chế và hướng phát triển.\n\nCuối báo cáo, bổ sung tài liệu tham khảo và phụ lục theo mẫu của trường.';
+ }
+ return null;
+}
 export function searchIntent(request:string):string|null{
  const text=fold(request);
  const english=/^(?:please )?(?:find|search for|list|show me|open) (?:my |the )?(?:documents|files|reports)(?: (?:about|on|containing|named) (.+))?$/u.exec(text);
@@ -183,6 +201,7 @@ export function registerWorkspaceAssistant(app:FastifyInstance,db:Database,provi
     const chatTurns=recent.filter(t=>!extractMemory(t.request).length&&!memoryQuestion(t.request)&&!isMemorySummary(t.request)&&!sensitiveMessage(t.request)&&!containsCredential(t.answer)&&
      (!project?.active||!('memoryRevision' in t)||projectContext(t.request,state!,lastProject).selected?.value===project.selected?.value)&&
      (!('memoryRevision' in t)||state?.enabled&&t.memoryRevision===state.revision));
+    const localAnswer=localChatAnswer(body.request,Boolean(provider));
     const counted=checkPreviousWordCount(body.request,chatTurns);
     const latest=recent.at(-1);
     const staleSource=latest&&'memoryRevision' in latest&&(!state?.enabled||latest.memoryRevision!==state.revision);
@@ -207,8 +226,12 @@ export function registerWorkspaceAssistant(app:FastifyInstance,db:Database,provi
      usedMemory=true;
      answer='Thông tin trong bộ nhớ đã thay đổi. Bạn gửi lại đoạn muốn xử lý nhé.';
     }
-    else{
-    if(!provider)throw new HttpError(503,'Model AI chưa khả dụng. Bạn vẫn có thể tìm tài liệu.');
+    else if(localAnswer!==null){
+     answer=localAnswer;
+     metrics.finishReason='local';
+     metrics.complete=true;
+    }else{
+    if(!provider)throw new HttpError(503,'Câu hỏi này cần mô hình tạo sinh. Hiện bạn có thể tìm tài liệu, hỏi về bộ nhớ, tra cứu Crossref hoặc dùng các gợi ý có sẵn.');
     if(provider.remote&&!body.consent)throw new HttpError(403,'Cần đồng ý gửi yêu cầu và ngữ cảnh trò chuyện đến dịch vụ AI bên ngoài.');
     // Do not pass search results, document text or links to any model. Explicit
     // remote consent applies to the general conversation only.
