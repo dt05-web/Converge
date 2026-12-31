@@ -2,7 +2,14 @@
 import { ASSISTANT_TASKS,type AssistantTask } from './types';
 import {isStandaloneAssistantRequest} from './request-intent';
 const foldQuery=(text:string)=>text.normalize('NFD').replace(/\p{M}/gu,'').replace(/[đĐ]/gu,'d').toLowerCase();
+export function isDocumentOverview(request:string):boolean {
+ const text=foldQuery(request).replace(/[?.!]+$/u,'').trim().replace(/\s+/gu,' ');
+ const subject='(?:tai lieu|van ban|bao cao|ban thao|file|bai|noi dung)(?: (?:nay|na|do|tren|dang mo|hien tai|cua toi))?';
+ const question='(?:(?:viet|noi|de cap|trinh bay|ban) ve (?:cai |van de |chu de )?gi|co noi dung gi|(?:co )?chu de (?:la )?gi|la gi)';
+ return new RegExp(`^(?:(?:hay |cho toi |ban )?cho biet )?(?:${subject} ${question}|(?:chu de|noi dung) (?:chinh )?(?:cua )?${subject} (?:la )?gi|(?:day|nay) la (?:tai lieu |bai )?gi)$`,'u').test(text);
+}
 export function routeTasks(request:string,explicit?:AssistantTask):AssistantTask[]{
+ if((!explicit||explicit==='UNKNOWN'||explicit==='QUESTION_ANSWERING')&&isDocumentOverview(request))return ['SUMMARIZATION'];
  if(explicit&&explicit!=='UNKNOWN')return [explicit];
  if(isStandaloneAssistantRequest(request))return ['GENERAL_QUESTION'];
  const matches:AssistantTask[]=[];const add=(task:AssistantTask,pattern:RegExp)=>{if(pattern.test(request)||new RegExp(foldQuery(pattern.source),pattern.flags).test(foldQuery(request)))matches.push(task);};

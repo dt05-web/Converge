@@ -121,7 +121,7 @@ export function contentToText(content: DocumentContent): string {
 export { textEditUnits, splitSuggestionUnits, type TextEdit } from './suggestion-units';
 export * from './assistant/types';
 export {isStandaloneAssistantRequest,isStandaloneAssistantFollowup,requestedWordCheck} from './assistant/request-intent';
-export {routeTasks,editTasks,providerPreviewTasks,isBroadReadTask} from './assistant/route-tasks';
+export {routeTasks,editTasks,providerPreviewTasks,isBroadReadTask,isDocumentOverview} from './assistant/route-tasks';
 export * from './assistant-edit';
 
 export {isWordTextRange} from './word-text-range';
