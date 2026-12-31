@@ -51,4 +51,25 @@ test('Render gateway serves the editor and persists colors', { timeout: 90000 },
   await expect(page.locator('.editor-footer')).toContainText('Đã lưu trên máy chủ', { timeout: 15000 });
   await page.reload();
   await expect(prose.locator('span[style*="color"]')).toHaveCSS('color', 'rgb(255, 0, 0)');
+  await prose.press('Control+End');
+  await prose.press('Enter');
+  const tableTools = page.getByRole('button', { name: 'Công cụ bảng', exact: true });
+  await tableTools.click();
+  await page.getByRole('button', { name: 'Chèn bảng 3 × 3', exact: true }).click();
+  const cell = prose.locator('th').first();
+  await cell.click();
+  await tableTools.click();
+  await page.getByRole('button', { name: 'Thuộc tính bảng', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Thuộc tính bảng' });
+  for (const label of ['nền ô', 'đường viền']) {
+    const name = 'Bảng màu ' + label;
+    await dialog.getByRole('button', { name, exact: true }).click();
+    const colors = dialog.getByRole('group', { name, exact: true });
+    await expect(colors).not.toContainText(/#[0-9a-f]{6}/i);
+    await colors.getByRole('button', { name: 'Xanh biển', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Áp dụng Màu ' + label, exact: true }).click();
+  }
+  await dialog.getByRole('button', { name: 'Đóng', exact: true }).click();
+  await expect(cell).toHaveCSS('background-color', 'rgb(61, 133, 198)');
+  await expect(cell).toHaveCSS('border-top-color', 'rgb(61, 133, 198)');
 });
