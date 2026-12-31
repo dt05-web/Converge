@@ -3,14 +3,15 @@ import { fileURLToPath } from 'node:url';
 import { Worker } from 'node:worker_threads';
 import { once } from 'node:events';
 import { randomUUID } from 'node:crypto';
-import { buildApp, hashPassword } from '../../apps/server/dist/app.js';
+import { buildApp, hashPassword, createAssistantProvider } from '../../apps/server/dist/app.js';
+import { createRelay, model, path as relayPath } from './ollama-relay.mjs';
 
 function isSocket(url) {
   const path = url.split('?')[0];
   return path === '/sync' || path === '/presence';
 }
 
-export function createGateway(app, handle) {
+export function createGateway(app, handle, relay) {
   const server = createServer((request, response) => {
     if (request.url.startsWith('/api/') || isSocket(request.url)) {
       app.routing(request, response);
@@ -22,7 +23,8 @@ export function createGateway(app, handle) {
     });
   });
   server.on('upgrade', (request, socket, head) => {
-    if (isSocket(request.url)) app.server.emit('upgrade', request, socket, head);
+    if (relay && request.url === relayPath) relay.upgrade(request, socket, head);
+    else if (isSocket(request.url)) app.server.emit('upgrade', request, socket, head);
     else socket.destroy();
   });
   return server;
@@ -59,7 +61,18 @@ async function start() {
   }
   env.PUBLIC_ORIGIN = env.RENDER_EXTERNAL_URL;
   env.TRUST_PROXY = 'true';
-  const { app, config, db } = await buildApp();
+  const relay = env.OLLAMA_BRIDGE_PUBLIC_KEY ? createRelay(env.OLLAMA_BRIDGE_PUBLIC_KEY) : undefined;
+  const assistantProvider = relay && createAssistantProvider({
+    name: 'local', runtime: 'ollama', model, timeoutMs: 120000,
+    endpoint: 'http://127.0.0.1:11434/v1/chat/completions',
+  }, relay.fetch);
+  if (assistantProvider) {
+    // Render and the workstation are distinct hosts. Require explicit consent
+    // and keep personal memory out of prompts sent across the network.
+    assistantProvider.remote = true;
+    assistantProvider.available = relay.available;
+  }
+  const { app, config, db } = await buildApp({ assistantProvider });
   let web;
   let server;
   try {
@@ -79,12 +92,13 @@ async function start() {
       }
     }
     web = await startWeb();
-    server = createGateway(app, web.handle);
+    server = createGateway(app, web.handle, relay);
     await new Promise((resolve, reject) => {
       server.once('error', reject);
       server.listen(config.port, '0.0.0.0', resolve);
     });
   } catch (error) {
+    relay?.close();
     await web?.worker.terminate();
     await app.close();
     throw error;
@@ -93,6 +107,7 @@ async function start() {
   async function shutdown() {
     if (closing) return;
     closing = true;
+    relay?.close();
     server.close();
     await app.close();
     await web.worker.terminate();

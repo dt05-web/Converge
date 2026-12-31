@@ -127,7 +127,7 @@ export function registerWorkspaceAssistant(app:FastifyInstance,db:Database,provi
  const cleanup=setInterval(()=>{void db.query('DELETE FROM workspace_assistant_conversations WHERE expires_at<=now()').catch(()=>{});},60000);cleanup.unref();
  app.addHook('onClose',async()=>{clearInterval(cleanup);});
  const get=async(userId:string,id:string)=>(await db.query<Conversation>('SELECT '+cols+' FROM workspace_assistant_conversations WHERE user_id=$1 AND id=$2 AND expires_at>now()',[userId,id])).rows[0];
- app.get(route+'/status',async request=>{await workspaceUser(request);return {available:Boolean(provider),remote:Boolean(provider?.remote),model:provider?.config.model??null,retentionDays:7};});
+ app.get(route+'/status',async request=>{await workspaceUser(request);return {available:provider?.available?.()??Boolean(provider),remote:Boolean(provider?.remote&&provider.available?.()!==false),model:provider?.config.model??null,retentionDays:7};});
  app.get(route+'/conversations',async request=>{const user=await workspaceUser(request);return {conversations:(await db.query('SELECT id,title,updated_at AS "updatedAt",expires_at AS "expiresAt" FROM workspace_assistant_conversations WHERE user_id=$1 AND expires_at>now() ORDER BY updated_at DESC LIMIT 50',[user.id])).rows};});
  app.get(route+'/conversations/:id',async request=>{const user=await workspaceUser(request),{id}=idSchema.parse(request.params),c=await get(user.id,id);if(!c)throw new HttpError(404,'Không tìm thấy cuộc trò chuyện.');return {conversation:await hydrate(db,user.id,c)};});
  app.delete(route+'/conversations/:id',async(request,reply)=>{const user=await workspaceUser(request),{id}=idSchema.parse(request.params);if(active.has(user.id))throw new HttpError(409,'Đợi yêu cầu đang xử lý kết thúc trước khi xóa.');await db.transaction(async tx=>{await tx.query('DELETE FROM workspace_assistant_conversations WHERE user_id=$1 AND id=$2',[user.id,id]);await tx.query('UPDATE assistant_learning_run SET candidate=NULL WHERE candidate IS NOT NULL');});return reply.code(204).send();});
@@ -201,7 +201,7 @@ export function registerWorkspaceAssistant(app:FastifyInstance,db:Database,provi
     const chatTurns=recent.filter(t=>!extractMemory(t.request).length&&!memoryQuestion(t.request)&&!isMemorySummary(t.request)&&!sensitiveMessage(t.request)&&!containsCredential(t.answer)&&
      (!project?.active||!('memoryRevision' in t)||projectContext(t.request,state!,lastProject).selected?.value===project.selected?.value)&&
      (!('memoryRevision' in t)||state?.enabled&&t.memoryRevision===state.revision));
-    const localAnswer=localChatAnswer(body.request,Boolean(provider));
+    const localAnswer=localChatAnswer(body.request,provider?.available?.()??Boolean(provider));
     const counted=checkPreviousWordCount(body.request,chatTurns);
     const latest=recent.at(-1);
     const staleSource=latest&&'memoryRevision' in latest&&(!state?.enabled||latest.memoryRevision!==state.revision);
@@ -231,6 +231,7 @@ export function registerWorkspaceAssistant(app:FastifyInstance,db:Database,provi
      metrics.finishReason='local';
      metrics.complete=true;
     }else{
+    if(provider?.available?.()===false)throw new HttpError(503,'Máy chạy Ollama đang ngắt kết nối. Bạn có thể dùng các gợi ý có sẵn hoặc thử lại sau.');
     if(!provider)throw new HttpError(503,'Câu hỏi này cần mô hình tạo sinh. Hiện bạn có thể tìm tài liệu, hỏi về bộ nhớ, tra cứu Crossref hoặc dùng các gợi ý có sẵn.');
     if(provider.remote&&!body.consent)throw new HttpError(403,'Cần đồng ý gửi yêu cầu và ngữ cảnh trò chuyện đến dịch vụ AI bên ngoài.');
     // Do not pass search results, document text or links to any model. Explicit
