@@ -12,7 +12,7 @@ import {AssistantSavedHistory} from './saved-history';
 import {AssistantMarkdown} from './assistant-markdown';
 
 type Message={id:string;request:string;task?:AssistantTask;response?:AssistantResponse;error?:string;cancelled?:boolean};
-type History={messages:Message[];conversationId?:string;expiresAt:number};
+type History={threads:Map<string,Message[]>;messages:Message[];conversationId?:string;expiresAt:number};
 const histories=new Map<string,History>();
 const scopeLabels:Record<AssistantScope,string>={selection:'Vùng văn bản đã chọn',paragraph:'Đoạn hiện tại',section:'Mục hiện tại',chapter:'Chương hiện tại',document:'Tài liệu đang mở',related:'Các vùng liên quan'};
 const prompts:{title:string;request:string;task:AssistantTask}[]=[
@@ -46,12 +46,14 @@ function EditPreview({plan,canEdit,online,onApply,onReject}:{plan:AssistantEditP
 
 export function AssistantPanel({readOnlyTabs=false,userId,documentId,branchId,online,canEdit,getContext,onNavigateCitation,onApply,onUndo,onRedo,canUndo,canRedo,onClose,initialRequest,initialTask,requestKey}:AssistantPanelProps){
  const key=`${userId}:${documentId}:${branchId}`,[status,setStatus]=useState<AssistantStatus|null>(null),[messages,setMessages]=useState<Message[]>([]),[conversationId,setConversationId]=useState<string>(),[request,setRequest]=useState(initialRequest??''),[task,setTask]=useState<AssistantTask|undefined>(initialTask),[provider,setProvider]=useState<'local'|'configured'>('local'),[consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[progress,setProgress]=useState(''),[delta,setDelta]=useState(''),[copied,setCopied]=useState<string>(),[rejected,setRejected]=useState<Set<string>>(new Set()),[historyBusy,setHistoryBusy]=useState(false);
+ const [threads,setThreads]=useState(new Map<string,Message[]>());
  const controller=useRef<AbortController|null>(null),generation=useRef(0),messagesEnd=useRef<HTMLDivElement>(null),input=useRef<HTMLTextAreaElement>(null),loaded=useRef(false),lastRequest=useRef<{request:string;task?:AssistantTask}|null>(null),scopeKey=useRef(key);
- useEffect(()=>{let active=true;loaded.current=false;scopeKey.current=key;generation.current++;controller.current?.abort();setMessages([]);setConversationId(undefined);setStatus(null);setError('');setConsent(false);setProvider('local');setRejected(new Set());setBusy(false);
-  if(online)void api<AssistantStatus>(`/documents/${documentId}/branches/${branchId}/assistant/status`).then(value=>{if(!active)return;setStatus(value);if(value.available&&(!value.provider.remote||value.provider.model==='qwen3:4b-instruct'))setProvider('configured');const history=histories.get(key);if(history&&history.expiresAt>Date.now()){setMessages(history.messages.map(message=>message.response||message.error||message.cancelled?message:{...message,cancelled:true}));setConversationId(history.conversationId);}else histories.delete(key);loaded.current=true;}).catch(failure=>{if(active){histories.delete(key);setError(errorMessage(failure));}});
+ useEffect(()=>{let active=true;loaded.current=false;scopeKey.current=key;generation.current++;controller.current?.abort();setMessages([]);setThreads(new Map());setConversationId(undefined);setStatus(null);setError('');setConsent(false);setProvider('local');setRejected(new Set());setBusy(false);
+  const history=histories.get(key);if(history&&history.expiresAt>Date.now()){setThreads(history.threads);setMessages(history.messages.map(message=>message.response||message.error||message.cancelled?message:{...message,cancelled:true}));setConversationId(history.conversationId);}else histories.delete(key);
+  if(online)void api<AssistantStatus>(`/documents/${documentId}/branches/${branchId}/assistant/status`).then(value=>{if(!active)return;setStatus(value);if(value.available&&(!value.provider.remote||value.provider.model==='qwen3:4b-instruct'))setProvider('configured');loaded.current=true;}).catch(failure=>{if(active){histories.delete(key);setError(errorMessage(failure));}});
   return()=>{active=false;generation.current++;controller.current?.abort();};
  },[key,documentId,branchId,online]);
- useEffect(()=>{if(!loaded.current||scopeKey.current!==key)return;histories.delete(key);histories.set(key,{messages:messages.slice(-30),conversationId,expiresAt:Date.now()+15*60_000});while(histories.size>12)histories.delete(histories.keys().next().value!);},[key,messages,conversationId]);
+ useEffect(()=>{if(!loaded.current||scopeKey.current!==key)return;histories.delete(key);histories.set(key,{threads,messages:messages.slice(-30),conversationId,expiresAt:Date.now()+15*60_000});while(histories.size>12)histories.delete(histories.keys().next().value!);},[key,messages,conversationId,threads]);
  useEffect(()=>{if(!online){generation.current++;controller.current?.abort();setBusy(false);setConsent(false);setProgress('');setDelta('');}},[online]);
  useEffect(()=>{if(initialRequest!==undefined)setRequest(initialRequest);if(initialTask){setTask(initialTask);setConsent(false);}},[initialRequest,initialTask,requestKey]);
  useEffect(()=>{const scroller=messagesEnd.current?.parentElement;if(!scroller)return;const response=!busy?scroller.querySelector<HTMLElement>('.assistant-turn:last-child .assistant-response'):null;const top=response?response.getBoundingClientRect().top-scroller.getBoundingClientRect().top+scroller.scrollTop-8:scroller.scrollHeight;scroller.scrollTo({top,behavior:'smooth'});},[messages.length,busy]);
@@ -80,16 +82,57 @@ export function AssistantPanel({readOnlyTabs=false,userId,documentId,branchId,on
   finally{if(run===generation.current){setBusy(false);setConsent(false);setProgress('');setDelta('');}}
  }
  function stop(){controller.current?.abort();setProgress('Đang dừng yêu cầu…');}
- function newConversation(){if(online&&conversationId)void api(`/documents/${documentId}/branches/${branchId}/assistant/conversations/${conversationId}`,{method:'DELETE'}).catch(failure=>setError(errorMessage(failure)));generation.current++;controller.current?.abort();histories.delete(key);setMessages([]);setConversationId(undefined);setBusy(false);setError('');setConsent(false);setDelta('');setProgress('');lastRequest.current=null;}
+ function openConversation(id?:string){
+  if(busy)return;
+  const archive=new Map(visibleThreads);
+  while(archive.size>30)archive.delete(archive.keys().next().value!);
+  setThreads(archive);
+  generation.current++;
+  controller.current?.abort();
+  setMessages(id?archive.get(id)??[]:[]);
+  setConversationId(id);
+  setError('');
+  setRequest('');
+  setTask(undefined);
+  setConsent(false);
+  setDelta('');
+  setProgress('');
+  lastRequest.current=null;
+ }
+ const visibleThreads=new Map(threads);
+ if(conversationId&&messages.length){
+  visibleThreads.delete(conversationId);
+  visibleThreads.set(conversationId,messages);
+ }
+ const threadList=[...visibleThreads].reverse().map(([id,items])=>({id,title:items[0]!.request,count:items.length}));
  async function copy(text:string,id:string){try{await navigator.clipboard.writeText(text);setCopied(id);setTimeout(()=>setCopied(undefined),2000);}catch{setError('Trình duyệt chưa cho phép sao chép. Bạn có thể chọn nội dung phản hồi để sao chép.');}}
  async function navigate(citation:AssistantCitation){setError('');try{await onNavigateCitation(citation);}catch(failure){setError(errorMessage(failure));}}
  async function historyAction(action:(()=>Promise<void>)|undefined){if(!action)return;setHistoryBusy(true);setError('');try{await action();}catch(failure){setError(errorMessage(failure));}finally{setHistoryBusy(false);}}
  function submit(event:FormEvent){event.preventDefault();if(canSend)void send();}
- return <aside className="converge-assistant" aria-label="Trợ lý Converge AI"><header className="assistant-heading"><div className="assistant-brand-icon"><Sparkles size={20}/></div><div><h2>Converge AI</h2><p>Đọc, viết và kiểm tra cùng bạn</p></div><button type="button" className="assistant-icon" title="Cuộc trò chuyện mới" aria-label="Cuộc trò chuyện AI mới" onClick={newConversation}><Plus size={18}/></button><button type="button" className="assistant-icon" aria-label="Đóng trợ lý AI" onClick={()=>{controller.current?.abort();onClose();}}><X size={18}/></button></header>
+ return <aside className="converge-assistant" aria-label="Trợ lý Converge AI"><header className="assistant-heading"><div className="assistant-brand-icon"><Sparkles size={20}/></div><div><h2>Converge AI</h2><p>Đọc, viết và kiểm tra cùng bạn</p></div><button type="button" className="assistant-icon" title="Cuộc trò chuyện mới" aria-label="Cuộc trò chuyện AI mới" disabled={busy} onClick={()=>openConversation()}><Plus size={18}/></button><button type="button" className="assistant-icon" aria-label="Đóng trợ lý AI" onClick={()=>{controller.current?.abort();onClose();}}><X size={18}/></button></header>
+ <AssistantSavedHistory key={key} documentId={documentId} branchId={branchId} online={online} busy={busy}
+  threads={threadList} selected={conversationId} onSelect={openConversation}
+  onRestore={rows=>{
+   const saved=new Map<string,Message[]>();
+   for(const row of rows){
+    const {request,response}=row.payload;
+    if(!response.conversationId||response.documentId!==documentId||response.branchId!==branchId)continue;
+    const items=saved.get(response.conversationId)??[];
+    items.push({id:row.id,request,response});
+    saved.set(response.conversationId,items);
+   }
+   setThreads(current=>new Map([...saved,...current]));
+   const latest=[...saved].at(-1);
+   if(latest&&!messages.length&&!conversationId&&!busy&&(!histories.has(key)||!histories.get(key)?.messages.length)){
+    setConversationId(latest[0]);
+    setMessages(latest[1]);
+   }
+  }}
+  onClear={()=>{histories.delete(key);setThreads(new Map());setMessages([]);setConversationId(undefined);}}/>
  <details className="assistant-context-settings"><summary aria-label="Cài đặt AI" title="Cài đặt AI"><Settings2 size={18}/></summary><div className="assistant-settings-body">
  <div className="assistant-settings-title">Cài đặt AI</div>
  {status&&<details className="assistant-provider"><summary><span className={`assistant-status-dot ${status.available?'ready':''}`}/>{provider==='local'?'Trích xuất và kiểm tra cục bộ':status.provider.model??status.provider.name}</summary><p>{status.message}</p><label className="assistant-field">Cách xử lý<select aria-label="Provider trợ lý AI" value={provider} disabled={busy} onChange={event=>{setProvider(event.target.value as 'local'|'configured');setConsent(false);}}><option value="local">Cục bộ — trích xuất và kiểm tra quy tắc</option><option value="configured" disabled={!status.available}>Model được máy chủ cấu hình{status.provider.remote?' · dịch vụ ngoài':''}</option></select></label>{!status.available&&<p>Tác vụ sinh văn bản cần một model được cấu hình và khả dụng. Chức năng cục bộ vẫn có thể tìm các đoạn căn cứ và cảnh báo xác định.</p>}</details>}
- <AssistantSavedHistory key={key} documentId={documentId} branchId={branchId} online={online} busy={busy} onRestore={rows=>setMessages(current=>current.length?current:rows.map(row=>({id:row.id,request:row.payload.request,response:row.payload.response})))} onClear={()=>{histories.delete(key);setMessages([]);setConversationId(undefined);}}/></div></details>
+ </div></details>
  {readOnlyTabs&&<p className="assistant-note" role="status">AI đọc nội dung các tab trong nhánh hiện tại. Chỉnh sửa trực tiếp chỉ hỗ trợ tài liệu một tab.</p>}
  {error&&<p className="assistant-error" role="alert">{error}</p>}
  {!online&&<p className="assistant-note assistant-availability" role="status">Bạn đang ngoại tuyến. AI tạm dừng.</p>}{online&&status&&!status.available&&<p className="assistant-note assistant-availability" role="status">Đang dùng bản đã lưu của tài liệu này để tóm tắt và tra cứu. Mô hình tạo sinh chưa kết nối.</p>}

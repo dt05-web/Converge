@@ -43,6 +43,16 @@
 .assistant-settings-body{position:absolute;right:-62px;top:38px;width:min(310px,calc(100vw - 36px));max-height:min(440px,65vh);overflow:auto;box-sizing:border-box;background:#fff;border:1px solid #dfe7e1;border-radius:12px;padding:12px;box-shadow:0 8px 30px #183c3020}
 .assistant-settings-title{font-weight:650;font-size:14px;padding-bottom:8px;border-bottom:1px solid #e6ebe7}
 .assistant-settings-body .assistant-provider{margin:12px 0;font-size:12px}
+.converge-assistant>.assistant-heading{padding-right:144px}
+.converge-assistant>.assistant-chat-history{right:108px;padding:0}
+.converge-assistant>.assistant-chat-history[open]{z-index:6}
+.converge-assistant>.assistant-context-settings{padding:0}
+.assistant-chat-history .assistant-consent{margin-top:12px}
+.assistant-chat-history .assistant-settings-body{right:-94px}
+.assistant-chat-history .assistant-thread{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border:0;border-radius:7px;background:transparent;text-align:left;color:inherit}
+.assistant-thread span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.assistant-thread small{color:#63776d;white-space:nowrap}
+.assistant-thread:hover,.assistant-thread[aria-current=true]{background:#eaf3ed}
 .converge-assistant .assistant-empty{padding:28px 0 12px}
 .converge-assistant .assistant-empty>.assistant-prompt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:22px 0 0;gap:8px;width:100%;height:auto;background:none;border:0;border-radius:0;color:inherit;place-items:stretch}
 .converge-assistant .assistant-prompt-grid button{justify-content:space-between;text-align:left;min-height:48px;padding:10px;white-space:normal;font-size:12px;border-radius:10px}
