@@ -4,6 +4,7 @@ import { canRunEditorCommand,runEditorCommand } from '@/lib/editor-commands';
 import { yUndoPluginKey } from '@tiptap/y-tiptap';
 import type { Editor } from '@tiptap/react';
 import { TextSelection } from '@tiptap/pm/state';
+import { ColorPalette } from './color-palette';
 import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Eraser, Highlighter, Italic, Link2, List, ListOrdered, Minus, Quote, Redo2, Search, Strikethrough, Table2, Underline, Undo2, X, Check, Plus, Globe, Superscript, Subscript, ListChecks, IndentIncrease, IndentDecrease, Type } from 'lucide-react';
 import { decodeParagraphStyles, encodeParagraphStyles, type ParagraphStylePresets, safeFontFamily, validBulletGlyph, EDITOR_FONTS, EDITOR_FONT_SIZES, isSafeLink, validateContent } from '@converge/shared';
 import { captureStyle, applyNamedStyle, resetNamedStyle, loadStyles, saveStyles } from '@/lib/named-styles';
@@ -170,7 +171,6 @@ function selectedStyleValue(editor:Editor|null,name:string,fallback:string){
 }
 function ColorTools({editor,locked,userId}:{editor:Editor|null;locked:boolean;userId:string}) {
   const recent=useRecentPreference('converge:recent-colors:'+userId,v=>/^#[0-9a-f]{6}$/i.test(v));
-  const presets=['#000000','#ffffff','#ff0000','#ff9900','#ffff00','#00ff00','#00ffff','#0000ff','#9900ff','#ff00ff','#fef08a'];
   const used:string[]=[];
   editor?.state.doc.descendants(node=>{
     for(const mark of node.marks){
@@ -186,20 +186,21 @@ function ColorTools({editor,locked,userId}:{editor:Editor|null;locked:boolean;us
     const applied=kind==='text'?editor.chain().focus().setColor(color).run():editor.chain().focus().setHighlight({color}).run();
     if(applied)recent.remember(color.toLowerCase());
   }
-  const current=(kind:'text'|'highlight')=>{
-    const value=editor?.getAttributes(kind==='text'?'textStyle':'highlight').color;
-    return typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)?value:kind==='text'?'#182c2d':'#fef08a';
-  };
-  return <>{(['text','highlight'] as const).map(kind=><div className="format-color-tools" key={kind}>
-    <label className="format-color" title={kind==='text'?'Màu chữ':'Màu tô sáng'}><span aria-hidden="true">{kind==='text'?<Type size={16} strokeWidth={1.8}/>:<Highlighter size={16} strokeWidth={1.8}/>}</span><input type="color" aria-label={kind==='text'?'Màu chữ':'Màu tô sáng tùy chỉnh'} value={current(kind)} disabled={locked} onChange={e=>apply(kind,e.target.value)}/></label>
-    <select className="format-color-palette" aria-label={kind==='text'?'Bảng màu chữ':'Bảng màu tô sáng'} title={kind==='text'?'Bảng màu chữ':'Bảng màu tô sáng'} value="" disabled={locked} onChange={e=>apply(kind,e.target.value)}>
-      <option value="" disabled>▾</option><option value="none">Không màu</option>
-      {colors.length>0&&<optgroup label="Màu gần đây">{colors.map(c=><option key={c} value={c}>{c.toUpperCase()}</option>)}</optgroup>}
-      <optgroup label="Màu có sẵn">{presets.filter(c=>!colors.includes(c)).map(c=><option key={c} value={c}>{c.toUpperCase()}</option>)}</optgroup>
-    </select>
-  </div>)}</>;
+  return <>{(['text','highlight'] as const).map(kind=>{
+    const label = kind==='text' ? 'Bảng màu chữ' : 'Bảng màu tô sáng';
+    const value = editor?.getAttributes(kind==='text'?'textStyle':'highlight').color;
+    const active = typeof value==='string' && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : '';
+    const current = active || (kind==='text'?'#182c2d':'#fef08a');
+    return <div className="format-color-tools" key={kind}>
+      <label className="format-color" title={kind==='text'?'Màu chữ':'Màu tô sáng'}>
+        <span aria-hidden="true" style={{borderColor:current}}>{kind==='text'?<Type size={16}/>:<Highlighter size={16}/>}</span>
+        <input type="color" aria-label={kind==='text'?'Màu chữ':'Màu tô sáng tùy chỉnh'} value={current} disabled={locked} onChange={e=>apply(kind,e.target.value)}/>
+      </label>
+      <ColorPalette label={label} active={active} colors={colors} disabled={locked}
+        onSelect={color=>apply(kind,color)} onEscape={()=>editor?.commands.focus()} allowClear/>
+    </div>;
+  })}</>;
 }
-
 function ListOptions({editor,locked}:{editor:Editor|null;locked:boolean}){
   const [start,setStart]=useState('1');
   const [glyph,setGlyph]=useState('');

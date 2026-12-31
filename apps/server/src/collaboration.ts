@@ -89,6 +89,7 @@ function peer(client: Client): Peer {
 }
 
 export class Collaboration {
+  onAccessChange?: (documentId?: string, userId?: string, sessionHash?: string) => void;
   get experimentalTableOrderEnabled(){return this.allowExperimentalTableOrder;}
   private rooms = new Map<string, Room>();
   private locks = new Map<string, Promise<void>>();
@@ -469,6 +470,7 @@ export class Collaboration {
   }
 
   revoke(documentId: string, userId?: string, refreshGrant=false): void {
+    this.onAccessChange?.(documentId,userId);
     for (const room of this.rooms.values()) if (room.documentId === documentId) {
       for (const client of room.clients.values()) if (!userId || client.user.id === userId) {
         this.disconnectClient(room,client,'Quyền truy cập vừa thay đổi. Vui lòng kết nối lại.',refreshGrant?4002:1008);
@@ -477,6 +479,7 @@ export class Collaboration {
   }
 
   revokeSession(sessionHash:string):void {
+    this.onAccessChange?.(undefined,undefined,sessionHash);
     for(const room of this.rooms.values()) for(const client of room.clients.values()) {
       if(client.sessionHash===sessionHash) this.disconnectClient(room,client,'Phiên đăng nhập đã kết thúc.');
     }

@@ -4,15 +4,31 @@ import type {Node as PMNode} from '@tiptap/pm/model';
 import {TableMap} from '@tiptap/pm/tables';
 import type {Editor} from '@tiptap/react';
 import {Modal} from './ui';
+import {ColorPalette} from './color-palette';
 import type * as Y from 'yjs';
 import {ExperimentalTableOrderPanel} from './experimental-table-order-panel';
 import {tableArea,readGeometry,selectedRows,selectedCells,selectionValue,patchTable,patchRows,patchCells,patchBorders,borderPatches,changeWidths,distributeRows,pinnedHeaderCount,pinHeaderRows,sortTable,moveTableAxis,sortedRowOrder,moveAxisOrder,permuteTable,applyTableOrder,type BorderTarget} from '@/lib/table-tools';
 
-function Field({label,value,apply,type='number',min=0,max=1200,step=1}:{label:string;value:unknown;apply:(v:string)=>void;type?:'number'|'text';min?:number;max?:number;step?:number}){
+function Field({label,value,apply,min=0,max=1200,step=1}:{label:string;value:unknown;apply:(v:string)=>void;min?:number;max?:number;step?:number}){
   const shown=value==='mixed'||value==null?'':String(value);
   const [draft,setDraft]=useState(shown);
-  return <label className="table-property-field"><span>{label}</span><span className="table-property-input"><input aria-label={label} type={type} min={min} max={max} step={step} value={draft} placeholder={value==='mixed'?'Nhiều giá trị':'Mặc định'} onChange={e=>setDraft(e.target.value)}/><button type="button" className="secondary-button" aria-label={'Áp dụng '+label} disabled={!draft.trim()} onClick={()=>apply(draft)}>Áp dụng</button></span></label>;
+  return <label className="table-property-field"><span>{label}</span><span className="table-property-input"><input aria-label={label} type="number" min={min} max={max} step={step} value={draft} placeholder={value==='mixed'?'Nhiều giá trị':'Mặc định'} onChange={e=>setDraft(e.target.value)}/><button type="button" className="secondary-button" aria-label={'Áp dụng '+label} disabled={!draft.trim()} onClick={()=>apply(draft)}>Áp dụng</button></span></label>;
 }
+function ColorField({label,value,apply}:{label:string;value:unknown;apply:(color:string)=>void}){
+  const [draft,setDraft]=useState(typeof value==='string' && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : '');
+  return <div className="table-property-field">
+    <span>{label}</span>
+    <div className="table-property-input">
+      <ColorPalette label={'Bảng màu '+label.slice(4)} active={draft}
+        preview={value==='mixed'?'Nhiều giá trị':'Mặc định'} onSelect={setDraft}/>
+      <input type="color" aria-label={label} title="Chọn màu tùy chỉnh"
+        value={draft||'#ffffff'} onChange={event=>setDraft(event.target.value)}/>
+      <button type="button" className="secondary-button" aria-label={'Áp dụng '+label}
+        disabled={!draft} onClick={()=>apply(draft)}>Áp dụng</button>
+    </div>
+  </div>;
+}
+
 function Choice({label,value,options,apply}:{label:string;value:unknown;options:[string,string][];apply:(v:string)=>void}){
   return <label className="table-property-field"><span>{label}</span><select aria-label={label} value={typeof value==='string'&&options.some(o=>o[0]===value)?value:''} onChange={e=>{if(e.target.value)apply(e.target.value);}}><option value="" disabled>{value==='mixed'?'Nhiều giá trị':'Mặc định'}</option>{options.map(([v,name])=><option key={v} value={v}>{name}</option>)}</select></label>;
 }
@@ -50,9 +66,8 @@ export function TableProperties({editor,onClose,reorderAllowed=false,experimenta
     try{if(!fn())throw new Error('Không thể áp dụng cho vùng đang chọn.');setSnapshot({doc:editor.state.doc,selection:editor.state.selection});refresh();}catch(e){setError(e instanceof Error?e.message:'Không thể áp dụng.');}
   };
   const numeric=(s:string,min:number,max:number)=>{const n=Number(s);if(!s.trim()||!Number.isFinite(n)||n<min||n>max)throw new Error('Giá trị phải từ '+min+' đến '+max+' px.');return n;};
-  const color=(v:string)=>{if(!/^#[0-9a-f]{6}$/i.test(v))throw new Error('Nhập màu dạng #RRGGBB.');return v.toLowerCase();};
   const f=(label:string,value:unknown,fn:(v:number)=>boolean,min=0,max=1200)=> <Field key={label+version+border} label={label} value={value} min={min} max={max} apply={v=>apply(()=>fn(numeric(v,min,max)))}/>;
-  const cf=(label:string,value:unknown,fn:(v:string)=>boolean)=><Field key={label+version+border} label={label} value={value} type="text" apply={v=>apply(()=>fn(color(v)))}/>;
+  const cf=(label:string,value:unknown,fn:(v:string)=>boolean)=><ColorField key={label+version+border} label={label} value={value} apply={v=>apply(()=>fn(v))}/>;
   const table=area?.table.attrs??{};
   const reorder=(fn:()=>boolean)=>apply(()=>{if(!reorderAllowed)throw new Error('Chỉ đổi thứ tự khi tài liệu đã đồng bộ và không chia sẻ quyền sửa.');return fn();});
   const stale=editor.state.doc!==snapshot.doc||!editor.state.selection.eq(snapshot.selection);

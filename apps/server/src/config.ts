@@ -4,6 +4,7 @@ import { randomBytes } from 'node:crypto';
 const developmentOtpKey = randomBytes(32).toString('base64url');
 
 export interface Config {
+  livekit?: { url: string; apiKey: string; apiSecret: string };
   production: boolean;
   host: string;
   port: number;
@@ -87,7 +88,18 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   }
   const otpHmacSecret = env.OTP_HMAC_SECRET?.trim() || (production ? '' : developmentOtpKey);
   if (Buffer.byteLength(otpHmacSecret) < 32) throw new Error('Set OTP_HMAC_SECRET to a randomly generated secret of at least 32 bytes');
+  let livekit: Config['livekit'];
+  if (env.LIVEKIT_URL || env.LIVEKIT_API_KEY || env.LIVEKIT_API_SECRET) {
+    const { LIVEKIT_URL: url, LIVEKIT_API_KEY: apiKey, LIVEKIT_API_SECRET: apiSecret } = env;
+    if (!url || !apiKey || !apiSecret || apiSecret.length < 32) throw Error('Incomplete LiveKit configuration');
+    const endpoint = new URL(url);
+    if (endpoint.username || endpoint.password || endpoint.search || endpoint.hash ||
+        (endpoint.protocol !== 'wss:' && !(endpoint.protocol === 'ws:' && !production &&
+          ['localhost', '127.0.0.1'].includes(endpoint.hostname)))) throw Error('Invalid LiveKit endpoint');
+    livekit = { url, apiKey, apiSecret };
+  }
   return {
+    livekit,
     production,
     otpHmacSecret,
     host: env.HOST ?? '127.0.0.1',
