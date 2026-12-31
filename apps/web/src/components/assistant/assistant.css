@@ -46,10 +46,10 @@
 .converge-assistant .assistant-empty{padding:28px 0 12px}
 .converge-assistant .assistant-empty>.assistant-prompt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:22px 0 0;gap:8px;width:100%;height:auto;background:none;border:0;border-radius:0;color:inherit;place-items:stretch}
 .converge-assistant .assistant-prompt-grid button{justify-content:space-between;text-align:left;min-height:48px;padding:10px;white-space:normal;font-size:12px;border-radius:10px}
-.assistant-scope-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}
-.assistant-scope-bar label{display:flex;align-items:center;min-width:0;gap:4px;color:#4d6e60;background:#f3f6f3;border:1px solid #e2e8e2;border-radius:7px;padding:3px 6px;max-width:100%}
-.assistant-scope-bar select{border:0;min-width:0;max-width:100%;font-size:12px;background:transparent;color:#365b4e;padding:2px;cursor:pointer}
-.assistant-scope-bar label:nth-child(2){flex:1}
-.assistant-scope-bar label:nth-child(2) select{width:100%}
+
+
+
+
+
 .converge-assistant .assistant-composer{padding:10px 12px}
 @media(max-width:360px){.converge-assistant .assistant-empty>.assistant-prompt-grid{grid-template-columns:1fr}}
