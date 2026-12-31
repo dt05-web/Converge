@@ -4,7 +4,7 @@ services:
     runtime: node
     region: singapore
     plan: free
-    autoDeployTrigger: off
+    autoDeployTrigger: checksPass
     buildCommand: npm ci --include=dev && npm run build
     startCommand: node infra/scripts/render-server.mjs
     healthCheckPath: /api/ready
