@@ -7,7 +7,7 @@ import { Plugin, PluginKey, TextSelection, NodeSelection } from '@tiptap/pm/stat
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { absolutePositionToRelativePosition, relativePositionToAbsolutePosition, ySyncPluginKey } from '@tiptap/y-tiptap';
 import * as Y from 'yjs';
-import { Check, CheckCheck, ChevronLeft, Clock3, FileClock, GitCompareArrows, LoaderCircle, MessageSquare, Pencil, Plus, RefreshCw, Reply, RotateCcw, Save, TextQuote, Trash2, X } from 'lucide-react';
+import { Check, CheckCheck, ChevronLeft, Clock3, GitCompareArrows, LoaderCircle, MessageSquare, Pencil, Plus, RefreshCw, Reply, RotateCcw, Save, TextQuote, Trash2, X } from 'lucide-react';
 import { FieldError, textFieldError } from '@/components/field-validation';
 import { ApiError, api, errorMessage, formatDate, type RichContent, type User, type Member } from '@/lib/api';
 import { Notice } from './ui';
@@ -107,7 +107,7 @@ function EmptyReview({ icon: Icon, title, children }: { icon: typeof MessageSqua
   return <div className="review-empty"><Icon size={29} strokeWidth={1.4} /><h3>{title}</h3><p>{children}</p></div>;
 }
 
-export function DocumentReviewPanel({ documentId, branchId, user, role, editor, members=[], saved = false, onClose, onRestored, defaultTab = 'comments', subscribeComments, suggestionDraft }: { suggestionDraft?: {canStart:boolean;active:boolean;hasDraft:boolean;busy:boolean;onStart:()=>void;refreshKey:number}; documentId: string; branchId: string; user: User; role: string; editor: Editor | null; members?:Member[]; saved?: boolean; onClose: () => void; onRestored?: () => void; defaultTab?: ReviewTab; subscribeComments?: (listener: () => void) => () => void }) {
+export function DocumentReviewPanel({ documentId, branchId, user, role, editor, members=[], saved = false, onClose, onRestored, defaultTab = 'comments', subscribeComments, suggestionDraft, branchTools }: { branchTools?: React.ReactNode; suggestionDraft?: {canStart:boolean;active:boolean;hasDraft:boolean;busy:boolean;onStart:()=>void;refreshKey:number}; documentId: string; branchId: string; user: User; role: string; editor: Editor | null; members?:Member[]; saved?: boolean; onClose: () => void; onRestored?: () => void; defaultTab?: ReviewTab; subscribeComments?: (listener: () => void) => () => void }) {
   const [tab, setTab] = useState<ReviewTab>(defaultTab);
   const [threads, setThreads] = useState<CommentThread[]>([]);
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
@@ -121,6 +121,7 @@ export function DocumentReviewPanel({ documentId, branchId, user, role, editor, 
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState('');
   const [comment, setComment] = useState('');
+  const [commentOption, setCommentOption] = useState<'mention' | 'task' | null>(null);
   const [assignedTo,setAssignedTo]=useState('');
   const [notifications,setNotifications]=useState<ReviewNotice[]>([]);
   const [showNotifications,setShowNotifications]=useState(false);
@@ -152,7 +153,6 @@ export function DocumentReviewPanel({ documentId, branchId, user, role, editor, 
   const activeTab = useRef(tab);
   activeTab.current = tab;
   const headingId = useId();
-  const tabBodyId = useId();
   const canWrite = role === 'owner' || role === 'editor';
   const basePath = `/documents/${documentId}/branches/${branchId}`;
 
@@ -341,7 +341,7 @@ export function DocumentReviewPanel({ documentId, branchId, user, role, editor, 
     if (busy || !validateField('comment', body, 'nội dung bình luận', 4000)) return;
     await runAction('comment', async () => {
       await api(`${basePath}/comments`, { method: 'POST', body: JSON.stringify({ body, anchor, assignedTo:assignedTo||null }) });
-      if (mounted.current) { setComment('');setAssignedTo(''); setNotice('Đã gửi bình luận.'); }
+      if (mounted.current) { setComment('');setAssignedTo('');setCommentOption(null); setNotice('Đã gửi bình luận.'); }
     }, 'body');
   }
   async function submitReply(event: React.FormEvent, thread: CommentThread) {
@@ -510,26 +510,31 @@ export function DocumentReviewPanel({ documentId, branchId, user, role, editor, 
   const openThreads = threads.filter(thread => !thread.anchor?.suggestionId && (showResolved || !thread.resolved) &&
     (authorFilter==='all'||thread.author.id===authorFilter||thread.replies.some(r=>r.author.id===authorFilter)) &&
     (!term||[thread.body,thread.anchor?.quote??'',thread.author.name,...thread.replies.flatMap(r=>[r.body,r.author.name])].some(s=>s.toLocaleLowerCase('vi').includes(term))));
+  const title = tab === 'comments' ? 'Bình luận' : tab === 'history' ? 'Lịch sử phiên bản' : 'Rà soát';
   return <section className="document-review-panel" aria-labelledby={headingId}>
-    <header className="review-panel-heading"><div><h2 id={headingId}>Rà soát tài liệu</h2></div><button type="button" className="icon-button" aria-label="Đóng rà soát" onClick={onClose}><X size={18} /></button></header>
-    <div className="review-panel-tabs" role="tablist" aria-label="Công cụ rà soát">
-      {([{ id: 'comments', title: 'Bình luận', Icon: MessageSquare }, { id: 'suggestions', title: 'Đề xuất', Icon: GitCompareArrows }, { id: 'history', title: 'Phiên bản', Icon: FileClock }] as const).map(item => <button type="button" role="tab" key={item.id} aria-selected={tab === item.id} aria-controls={tabBodyId} onClick={() => { setTab(item.id); setError(''); setNotice(''); }}><item.Icon size={15} /><span>{item.title}</span>{item.id === 'comments' && threads.filter(thread => !thread.resolved).length > 0 && <b>{threads.filter(thread => !thread.resolved).length}</b>}{item.id === 'suggestions' && suggestions.filter(suggestion => suggestion.status === 'open').length > 0 && <b>{suggestions.filter(suggestion => suggestion.status === 'open').length}</b>}</button>)}
-    </div>
-    <div className="review-panel-body" id={tabBodyId} role="tabpanel" aria-label={tab === 'comments' ? 'Bình luận tài liệu' : tab === 'suggestions' ? 'Đề xuất chỉnh sửa' : 'Lịch sử phiên bản'}>
-      <div className="review-refresh"><span>{tab === 'history' ? 'Các mốc được lưu trên máy chủ' : 'Nội dung của nhánh đang mở'}</span><button type="button" className="icon-button" disabled={Boolean(busy)} aria-label="Tải lại rà soát" onClick={() => { setError(''); if (tab === 'suggestions' && selectedSuggestion) void openSuggestion(selectedSuggestion); else if (tab === 'history' && selectedVersion) void openVersion(selectedVersion); else void refresh(); }}><RefreshCw size={15} className={loading ? 'spin' : ''} /></button></div>
+    <header className="review-panel-heading"><div><h2 id={headingId}>{title}</h2></div><button type="button" className="icon-button" aria-label={`Đóng ${title.toLowerCase()}`} onClick={onClose}><X size={18} /></button></header>
+    <div className="review-panel-body">
+      <div className="review-refresh"><span>{tab === 'history' ? 'Các mốc được lưu trên máy chủ' : 'Nội dung của nhánh đang mở'}</span><button type="button" className="icon-button" disabled={Boolean(busy)} aria-label={`Tải lại ${title.toLowerCase()}`} onClick={() => { setError(''); if (tab === 'suggestions' && selectedSuggestion) void openSuggestion(selectedSuggestion); else if (tab === 'history' && selectedVersion) void openVersion(selectedVersion); else void refresh(); }}><RefreshCw size={15} className={loading ? 'spin' : ''} /></button></div>
       {error && <Notice>{error}</Notice>}{notice && <Notice tone="info">{notice}</Notice>}
       {canWrite && !saved && tab !== 'comments' && <Notice tone="info">Chờ kết nối và lưu xong các chỉnh sửa trên máy chủ trước khi tạo phiên bản, áp dụng đề xuất hoặc khôi phục.</Notice>}
+      {tab !== 'comments' && branchTools}
       {loading ? <div className="review-loading" role="status"><LoaderCircle size={20} className="spin" />Đang tải…</div> : tab === 'comments' ? <>
         <section aria-label="Thông báo bình luận"><button type="button" className="button secondary small" aria-expanded={showNotifications} onClick={()=>setShowNotifications(!showNotifications)}>Thông báo bình luận ({notifications.filter(n=>!n.readAt).length} chưa đọc)</button>
         {showNotifications&&<div className="review-notifications">{notifications.length?notifications.map(n=><button key={n.id} type="button" className="review-list-item" disabled={!!busy} onClick={()=>void openNotice(n)}><span><strong>{activityLabel[n.kind]??n.kind} · {n.actorName}</strong><small>{formatDate(n.createdAt)} · {n.readAt?'Đã đọc':'Chưa đọc'}</small></span></button>):<p>Không có thông báo.</p>}</div>}</section>
         <form noValidate className="review-comment-form" onSubmit={submitComment}>
-          <div className="review-composer-label"><MessageSquare size={16} /><strong>Thêm bình luận</strong></div>
-          <label className="field">Nhắc thành viên<select aria-label="Nhắc thành viên" value="" onChange={e=>{if(e.target.value)setComment(old=>old+(old?' ':'')+'@'+e.target.value+' ');}}><option value="">Chọn @email thành viên</option>{eligible.filter(m=>m.userId!==user.id).map(m=><option key={m.userId} value={m.email}>{m.name} ({m.email})</option>)}</select></label>
-          <label className="field">Giao nhiệm vụ cho<select aria-label="Giao nhiệm vụ cho" value={assignedTo} onChange={e=>setAssignedTo(e.target.value)}><option value="">Không giao nhiệm vụ</option>{eligible.map(m=><option key={m.userId} value={m.userId}>{m.name}</option>)}</select></label>
-          {anchor ? <blockquote className="review-selected-quote"><TextQuote size={14} /><span>{anchor.quote}</span><button type="button" className="icon-button" aria-label="Bỏ đoạn được chọn" onClick={() => setAnchor(null)}><X size={14} /></button></blockquote> : <p className="review-hint">Chọn một đoạn trong tài liệu để gắn bình luận vào đoạn đó.</p>}
+          {anchor ? <blockquote className="review-selected-quote"><TextQuote size={14} /><span>{anchor.quote}</span><button type="button" className="icon-button" aria-label="Bỏ đoạn được chọn" onClick={() => setAnchor(null)}><X size={14} /></button></blockquote> : <p className="review-hint">Bôi đen văn bản để gắn bình luận vào một đoạn.</p>}
           <textarea id={`${headingId}-comment`} name="body" aria-invalid={fieldErrors.comment ? true : undefined} aria-describedby={fieldErrors.comment ? `${headingId}-comment-error` : undefined} aria-label="Nội dung bình luận" rows={3} disabled={busy === 'comment'} value={comment} onChange={event => { clearField('comment'); setComment(event.target.value); }} placeholder="Chia sẻ nhận xét của bạn…" />
           <FieldError id={`${headingId}-comment-error`} message={fieldErrors.comment} />
-          <div className="review-form-actions"><small>{comment.length}/4000</small><button type="submit" className="button primary small" disabled={Boolean(busy)}>{busy === 'comment' ? <LoaderCircle size={14} className="spin" /> : <Plus size={14} />}Gửi bình luận</button></div>
+          {commentOption === 'mention' && <label className="field">Nhắc thành viên<select aria-label="Nhắc thành viên" value="" onChange={e=>{setCommentOption(null);if(e.target.value)setComment(old=>old+(old?' ':'')+'@'+e.target.value+' ');}}><option value="">Chọn @email thành viên</option>{eligible.filter(m=>m.userId!==user.id).map(m=><option key={m.userId} value={m.email}>{m.name} ({m.email})</option>)}</select></label>}
+          {commentOption === 'task' && <label className="field">Giao nhiệm vụ cho<select aria-label="Giao nhiệm vụ cho" value={assignedTo} onChange={e=>setAssignedTo(e.target.value)}><option value="">Không giao nhiệm vụ</option>{eligible.map(m=><option key={m.userId} value={m.userId}>{m.name}</option>)}</select></label>}
+          <div className="review-form-actions comment-actions">
+            <button type="button" className="button ghost small" aria-expanded={commentOption === 'mention'}
+              onClick={() => setCommentOption(commentOption === 'mention' ? null : 'mention')}>@ Nhắc</button>
+            <button type="button" className="button ghost small" aria-expanded={commentOption === 'task'}
+              onClick={() => setCommentOption(commentOption === 'task' ? null : 'task')}>
+              {assignedTo ? 'Giao cho ' + eligible.find(m => m.userId === assignedTo)?.name : 'Giao việc'}
+            </button>
+            <small>{comment.length}/4000</small><button type="submit" className="button primary small" disabled={Boolean(busy)}>{busy === 'comment' ? <LoaderCircle size={14} className="spin" /> : <Plus size={14} />}Gửi bình luận</button></div>
         </form>
         <label className="field">Tìm kiếm bình luận<input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Nội dung, tác giả, trích dẫn…"/></label>
         <label className="field">Lọc theo tác giả<select aria-label="Lọc theo tác giả" value={authorFilter} onChange={e=>setAuthorFilter(e.target.value)}><option value="all">Tất cả tác giả</option>{authors.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>

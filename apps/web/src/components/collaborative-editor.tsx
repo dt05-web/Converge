@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import {WatermarkDialog,WatermarkPreview} from './pdf-watermark';
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import { createPortal } from "react-dom";
@@ -15,7 +15,7 @@ import { AssistantPanel } from './assistant/assistant-panel';
 import Collaboration from "@tiptap/extension-collaboration";
 import CollaborationCaret from "@tiptap/extension-collaboration-caret";
 import { createCollaborationSession } from "@converge/collaboration";
-import { Cloud, CloudOff, Download, Laptop, PanelRightOpen, RefreshCw, Sparkles, MessageSquare, GitCompareArrows, History, Wifi, WifiOff, X } from "lucide-react";
+import { Cloud, CloudOff, Download, Laptop, PanelRightOpen, RefreshCw, Sparkles, MessageSquare, History, Wifi, WifiOff, X } from "lucide-react";
 import { api, downloadFile, type User, type Member, type DocumentPermissions } from "@/lib/api";
 import { FieldError } from '@/components/field-validation';
 import { normalizeOfficeClipboard } from "@/lib/office-clipboard";
@@ -73,9 +73,9 @@ import { makeAssetEditorExtensions } from '@/lib/asset-node-view';
 
 type Session = ReturnType<typeof createCollaborationSession>;
 
-type PresencePlacement = { permissions?:DocumentPermissions; presenceHost?: HTMLElement | null; onShare?: () => void; onRename?: () => void; onMembersRefresh?: () => void };
+type PresencePlacement = { reviewRef?: React.Ref<() => void>; branchTools?: React.ReactNode; permissions?:DocumentPermissions; presenceHost?: HTMLElement | null; onShare?: () => void; onRename?: () => void; onMembersRefresh?: () => void };
 
-function LiveEditor({ tabs, session, branchId, user, title, documentRole, members, permissions, onSyncReadyChange, presenceHost, onShare, onRename, onMembersRefresh }: { tabs:ReturnType<typeof usePaneWorkspace>;session: Session; branchId: string; user: User; title: string; documentRole: string; members: Member[]; onSyncReadyChange?: (ready: boolean) => void } & PresencePlacement) {
+function LiveEditor({ tabs, session, branchId, user, title, documentRole, members, permissions, onSyncReadyChange, reviewRef, branchTools, presenceHost, onShare, onRename, onMembersRefresh }: { tabs:ReturnType<typeof usePaneWorkspace>;session: Session; branchId: string; user: User; title: string; documentRole: string; members: Member[]; onSyncReadyChange?: (ready: boolean) => void } & PresencePlacement) {
   const status = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
   const synced = status.connection === 'online' && status.server === 'saved' && status.pendingUpdates === 0;
   useEffect(() => { onSyncReadyChange?.(synced); return () => onSyncReadyChange?.(false); }, [onSyncReadyChange, synced]);
@@ -90,6 +90,7 @@ function LiveEditor({ tabs, session, branchId, user, title, documentRole, member
   const [showCitations,setShowCitations]=useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const [presenceOpen, setPresenceOpen] = useState(false);
+  const [showBranchTools, setShowBranchTools] = useState(false);
   const [reviewTab, setReviewTab] = useState<ReviewTab>('comments');
   const [outline, setOutline] = useState(false);
   const [ruler, setRuler] = useState(true);
@@ -180,12 +181,16 @@ function LiveEditor({ tabs, session, branchId, user, title, documentRole, member
     floatingChatRef.current?.minimize();
     setPanelOpen(current => panel === next ? !current : true); setPanel(next);
   }
-  function openReview(tab: ReviewTab) {
+  function openReview(tab: ReviewTab, includeBranchTools = tab === 'suggestions') {
     if(tabbed&&tab!=='history'){setFileError('Bình luận theo vùng và đề xuất chưa hỗ trợ tài liệu nhiều tab.');return;}
     setPresenceOpen(false);
     panelReturnRef.current = workspaceRef.current?.querySelector<HTMLButtonElement>(`[data-menu="${tab==="history"?"Tệp":tab==="comments"?"Chèn":"Công cụ"}"]`) ?? null;
-    floatingChatRef.current?.minimize(); setReviewTab(tab); setPanel('review'); setPanelOpen(true);
+    floatingChatRef.current?.minimize(); setShowBranchTools(includeBranchTools); setReviewTab(tab); setPanel('review'); setPanelOpen(true);
   }
+  useImperativeHandle(reviewRef, () => () => {
+    openReview(tabbed ? 'history' : 'suggestions', true);
+    panelReturnRef.current = document.activeElement instanceof HTMLButtonElement ? document.activeElement : null;
+  });
   useFocusLayer(inspectorRef, panelOpen && compactPanel, closePanel, { priority: 55, returnFocus: panelReturnRef });
   const effectiveRole = status.role ?? documentRole;
   const [grantExpired,setGrantExpired]=useState(false);
@@ -209,6 +214,8 @@ function LiveEditor({ tabs, session, branchId, user, title, documentRole, member
     onSelectionUpdate: () => redraw(value => value + 1),
   }, [session]);
   const suggestion = useSuggestionDraft({ documentId: session.documentId, branchId: branchId, userId: user.id, canEdit:canSuggest, saved: status.connection === 'online' && status.server === 'saved' && status.pendingUpdates === 0 });
+  const [showSuggestionOptions, setShowSuggestionOptions] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
   const suggestionTitle = useRef<HTMLInputElement>(null);
   const [suggestionRefresh,setSuggestionRefresh]=useState(0);
   async function startSuggestionFromPanel(){
@@ -218,7 +225,19 @@ function LiveEditor({ tabs, session, branchId, user, title, documentRole, member
   async function sendSuggestion(separate=false){
     if(await suggestion.publish(separate)){setSuggestionRefresh(n=>n+1);openReview('suggestions');}
   }
-  useEffect(() => { if (suggestion.titleError && !suggestion.busy) suggestionTitle.current?.focus(); }, [suggestion.titleError, suggestion.busy]);
+  useEffect(() => {
+    if (suggestion.mode !== 'suggesting') {
+      setShowSuggestionOptions(false);
+      setConfirmDiscard(false);
+    }
+  }, [suggestion.mode]);
+  useEffect(() => {
+    if (suggestion.titleError && !suggestion.busy) {
+      setShowSuggestionOptions(true);
+      suggestionTitle.current?.focus();
+    }
+  }, [suggestion.titleError, suggestion.busy, showSuggestionOptions]);
+  const canSendSuggestion = synced && canSuggest && suggestion.hasChanges && !suggestion.busy;
   const activeEditor = suggestion.mode === 'suggesting' ? suggestion.editor : editor;
   useEffect(()=>{
     if(!nonprinting||!activeEditor||activeEditor.isDestroyed)return;
@@ -479,7 +498,6 @@ function LiveEditor({ tabs, session, branchId, user, title, documentRole, member
         <div className="editor-controls-right">
           <div className="editor-review-shortcuts" role="group" aria-label="Công cụ cộng tác">
             <button type="button" className="icon-button" aria-label="Mở bình luận" title={tabbed?"Bình luận theo vùng chưa hỗ trợ nhiều tab":"Bình luận"} aria-pressed={panelOpen&&panel==='review'&&reviewTab==='comments'} onClick={()=>openReview('comments')}><MessageSquare size={17}/></button>
-            <button type="button" className="icon-button" aria-label="Mở đề xuất" title={tabbed?"Đề xuất chưa hỗ trợ nhiều tab":"Đề xuất chỉnh sửa"} aria-pressed={panelOpen&&panel==='review'&&reviewTab==='suggestions'} onClick={()=>openReview('suggestions')}><GitCompareArrows size={17}/></button>
             <button type="button" className="icon-button" aria-label="Mở lịch sử phiên bản" title="Lịch sử phiên bản" aria-pressed={panelOpen&&panel==='review'&&reviewTab==='history'} onClick={()=>openReview('history')}><History size={17}/></button>
             <button type="button" className="icon-button" aria-label="Mở bảng đồng bộ" title="Trạng thái đồng bộ" aria-pressed={panelOpen&&panel==='sync'} onClick={event=>openPanel('sync',event.currentTarget)}><PanelRightOpen size={17}/></button>
           </div>
@@ -506,7 +524,32 @@ function LiveEditor({ tabs, session, branchId, user, title, documentRole, member
       {painter.armed && <div className="editor-notice" role="status">Đã sao chép định dạng. Bôi đen vùng đích để áp dụng. <button className="text-button" onClick={painter.cancel}>Hủy</button></div>}
       {(status.error || suggestion.error) && <div className="editor-notice"><Notice>{suggestion.error || status.error}</Notice></div>}
       <RecoveryReview session={session} branchId={branchId} editor={tabbed?null:editor} canEdit={canEdit} saved={status.connection === 'online' && status.server === 'saved' && status.pendingUpdates === 0} />
-      {suggestion.mode === 'suggesting' && <div className="suggestion-banner"><div><strong>Đang đề xuất chỉnh sửa</strong><small>{suggestion.draft?.historicalBase?'Bản nháp ngoại tuyến từ bản máy chủ '+suggestion.draft.baseRevision+' · cần kết nối để gửi':'Sửa nội dung bên dưới, sau đó gửi để nhóm duyệt.'}</small></div><span><input ref={suggestionTitle} name="title" aria-invalid={suggestion.titleError ? true : undefined} aria-describedby={suggestion.titleError ? `suggestion-title-error-${branchId}` : undefined} aria-label="Tên đề xuất" placeholder="Tên đề xuất" value={suggestion.draft?.title ?? ''} disabled={suggestion.busy} onChange={event => suggestion.setTitle(event.target.value)} /><FieldError id={`suggestion-title-error-${branchId}`} message={suggestion.titleError} /></span><button className="button secondary small" disabled={suggestion.busy} onClick={suggestion.discard}>Hủy bản nháp</button><button className="button primary small" disabled={suggestion.busy} onClick={()=>void sendSuggestion()}>Gửi đề xuất</button><button className="button secondary small" disabled={suggestion.busy} title="Nâng cao: tạo một đề xuất độc lập cho mỗi vùng thay đổi" onClick={()=>void sendSuggestion(true)}>Gửi riêng từng vùng</button></div>}
+      {suggestion.mode === 'suggesting' && <div className="suggestion-banner">
+        <div role="status">
+          <strong>Đề xuất chỉnh sửa</strong>
+          <small>{suggestion.busy ? 'Đang gửi…' : !synced ? 'Bản nháp trên thiết bị. Chờ đồng bộ để gửi.'
+            : suggestion.hasChanges ? 'Có thay đổi chưa gửi. Bản gốc chỉ cập nhật sau khi duyệt.'
+            : 'Sửa trực tiếp trên tài liệu để tạo đề xuất.'}</small>
+        </div>
+        <button className="button secondary small" disabled={suggestion.busy}
+          onClick={() => suggestion.hasChanges ? setConfirmDiscard(true) : suggestion.discard()}>Hủy bản nháp</button>
+        <button className="button secondary small" aria-expanded={showSuggestionOptions} disabled={suggestion.busy}
+          onClick={() => setShowSuggestionOptions(value => !value)}>Tùy chọn</button>
+        <button className="button primary small" disabled={!canSendSuggestion}
+          onClick={() => void sendSuggestion()}>Gửi đề xuất</button>
+        {showSuggestionOptions && <section className="suggestion-options">
+          <label>Tên đề xuất
+            <input ref={suggestionTitle} name="title" aria-invalid={!!suggestion.titleError}
+              aria-describedby={suggestion.titleError ? `suggestion-title-error-${branchId}` : undefined}
+              value={suggestion.draft?.title ?? ''} disabled={suggestion.busy}
+              onChange={event => suggestion.setTitle(event.target.value)} />
+            <FieldError id={`suggestion-title-error-${branchId}`} message={suggestion.titleError} />
+          </label>
+          <button className="button secondary small" disabled={!canSendSuggestion}
+            onClick={() => void sendSuggestion(true)}>Gửi riêng từng vùng</button>
+          <span>Mỗi vùng thay đổi sẽ được duyệt riêng.</span>
+        </section>}
+      </div>}
       </div>
       <div className="editor-canvas-row">
         <DocumentOutline editor={activeEditor} open={outline&&!focus} onClose={() => setOutline(false)} />
@@ -533,8 +576,8 @@ function LiveEditor({ tabs, session, branchId, user, title, documentRole, member
       <div className="editor-footer"><span>{(suggestion.mode === 'suggesting' ? activeEditor?.getText().trim().split(/\s+/).filter(Boolean).length ?? 0 : wordCount).toLocaleString('vi-VN')} từ</span>{paged && <span aria-label="Tổng số trang">{pageCount} trang</span>}{!paged && <label className="pageless-width">Chiều rộng nội dung <select aria-label="Chiều rộng nội dung" value={textWidth} onChange={event => { setTextWidth(event.target.value); savePagePreference(widthKey, event.target.value); }}><option value="narrow">Hẹp</option><option value="medium">Vừa</option><option value="wide">Rộng</option></select></label>}<span className="footer-local-status" data-healthy={status.local==="saved"&&suggestion.mode!=="suggesting"}><i className={`status-dot ${status.local === 'saved' ? 'green' : 'orange'}`} />{suggestion.mode === 'suggesting' ? 'Bản nháp đề xuất trên thiết bị' : status.local === 'saved' ? 'Đã lưu trên thiết bị' : status.local === 'error' ? 'Lưu trên thiết bị gặp lỗi' : 'Đang lưu trên thiết bị…'}</span><span className={`footer-network-status ${status.connection === 'online' ? 'connected' : 'interrupted'}`} title={connectionLabel}>{status.connection === 'online' ? <Wifi size={13} /> : <WifiOff size={13} />}{connectionLabel}</span><span className="footer-server-status" role="status" aria-live="polite" aria-atomic="true" title={connectionLabel}>{synced ? <Cloud size={13} /> : <CloudOff size={13} />}{serverLabel}{status.pendingUpdates > 0 && <small> · {status.pendingUpdates} đang chờ</small>}</span><span className="editor-chat-slot" ref={setChatLauncherHost}/></div>
     </section>
     {panelOpen && compactPanel && <button className="chat-backdrop" aria-label="Đóng bảng cộng tác" tabIndex={-1} onClick={closePanel} />}
-    {panelOpen && <aside id="collaboration-panel" ref={inspectorRef} tabIndex={-1} role={compactPanel ? 'dialog' : undefined} aria-modal={compactPanel || undefined} aria-label={panel === 'assistant' ? 'Bảng trợ lý AI' : panel === 'review' ? 'Rà soát tài liệu' : 'Bảng đồng bộ'} className={`inspector collaboration-inspector panel-open ${panel === 'review' ? 'review-active' : ''}`}>
-      {panel === 'assistant' ? <AssistantPanel readOnlyTabs={tabbed} userId={user.id} documentId={session.documentId} branchId={branchId} online={status.connection==='online'} canEdit={!tabbed&&canEdit&&suggestion.mode==='editing'} getContext={assistantContext} onNavigateCitation={navigateAssistant} onApply={applyAssistant} onUndo={()=>assistantUndo('undo')} onRedo={()=>assistantUndo('redo')} canUndo={!tabbed&&assistantHistory?.canUndo} canRedo={!tabbed&&assistantHistory?.canRedo} onClose={closePanel} initialRequest={assistantRequest.text} initialTask={assistantRequest.task} requestKey={assistantRequest.key}/> : panel === 'review' ? <DocumentReviewPanel documentId={session.documentId} branchId={branchId} user={user} members={members} role={status.role ?? documentRole} editor={tabbed||suggestion.mode === 'suggesting' ? null : editor} saved={synced} defaultTab={reviewTab} subscribeComments={session.subscribeComments} suggestionDraft={{canStart:canSuggest,active:suggestion.mode==='suggesting',hasDraft:!!suggestion.draft,busy:suggestion.busy,onStart:()=>void startSuggestionFromPanel(),refreshKey:suggestionRefresh}} onClose={closePanel} /> : <>
+    {panelOpen && <aside id="collaboration-panel" ref={inspectorRef} tabIndex={-1} role={compactPanel ? 'dialog' : undefined} aria-modal={compactPanel || undefined} aria-label={panel === 'assistant' ? 'Bảng trợ lý AI' : panel === 'review' ? 'Công cụ tài liệu' : 'Bảng đồng bộ'} className={`inspector collaboration-inspector panel-open ${panel === 'review' ? 'review-active' : ''}`}>
+      {panel === 'assistant' ? <AssistantPanel readOnlyTabs={tabbed} userId={user.id} documentId={session.documentId} branchId={branchId} online={status.connection==='online'} canEdit={!tabbed&&canEdit&&suggestion.mode==='editing'} getContext={assistantContext} onNavigateCitation={navigateAssistant} onApply={applyAssistant} onUndo={()=>assistantUndo('undo')} onRedo={()=>assistantUndo('redo')} canUndo={!tabbed&&assistantHistory?.canUndo} canRedo={!tabbed&&assistantHistory?.canRedo} onClose={closePanel} initialRequest={assistantRequest.text} initialTask={assistantRequest.task} requestKey={assistantRequest.key}/> : panel === 'review' ? <DocumentReviewPanel branchTools={showBranchTools && branchTools} documentId={session.documentId} branchId={branchId} user={user} members={members} role={status.role ?? documentRole} editor={tabbed||suggestion.mode === 'suggesting' ? null : editor} saved={synced} defaultTab={reviewTab} subscribeComments={session.subscribeComments} suggestionDraft={{canStart:canSuggest,active:suggestion.mode==='suggesting',hasDraft:!!suggestion.draft,busy:suggestion.busy,onStart:()=>void startSuggestionFromPanel(),refreshKey:suggestionRefresh}} onClose={closePanel} /> : <>
         <header className="inspector-tabs compact-inspector-heading"><div><PanelRightOpen size={18} /><h2>Đồng bộ tài liệu</h2></div><button className="icon-button" aria-label="Đóng bảng cộng tác" onClick={closePanel}><X size={18} /></button></header>
         <><section className="inspector-section"><h4>Trạng thái đồng bộ</h4><div className="sync-detail"><span className={status.connection === "online" ? "sync-icon online" : "sync-icon"}>{status.connection === "online" ? <Wifi size={16} /> : <WifiOff size={16} />}</span><div><strong>{connectionLabel}</strong><small>{status.transport === "websocket" ? "Trao đổi qua máy chủ" : status.transport === "peer" ? "Trao đổi với máy cộng tác" : "Chỉnh sửa trên thiết bị này"}</small></div></div><div className="sync-detail"><span className="sync-icon"><Laptop size={16} /></span><div><strong>{status.local === "saved" ? "Đã lưu cục bộ" : status.local === "error" ? "Lưu cục bộ gặp lỗi" : "Đang lưu cục bộ"}</strong><small>Bản sao trong trình duyệt này</small></div></div><div className="sync-detail"><span className={`sync-icon ${status.server === "saved" ? "online" : ""}`}>{status.server === "saved" ? <Cloud size={16} /> : <CloudOff size={16} />}</span><div><strong>{serverLabel}</strong><small>{status.pendingUpdates ? `${status.pendingUpdates} cập nhật đang chờ xác nhận` : "Xác nhận sau khi lưu bền vững"}</small></div></div><button className="text-button connection-toggle" onClick={() => status.connection === "online" || status.connection === "connecting" ? session.disconnect() : session.connect()}>{status.connection === "online" || status.connection === "connecting" ? <><WifiOff size={14} />Tạm ngắt đồng bộ</> : <><RefreshCw size={14} />Kết nối lại</>}</button></section><section className="inspector-section"><h4>Chế độ gửi cập nhật</h4><select className="mode-select" aria-label="Chế độ gửi cập nhật" value={status.mode} onChange={event => {
           const mode = event.target.value;
@@ -568,12 +611,19 @@ function LiveEditor({ tabs, session, branchId, user, title, documentRole, member
     {showTranslation&&<TranslationDialog documentId={session.documentId} branchId={branchId} saved={synced&&suggestion.mode!=='suggesting'} allowed={allowed.copy} onClose={()=>setShowTranslation(false)}/>}
     {showDictionary&&<DictionaryLookup editor={activeEditor} onClose={()=>setShowDictionary(false)}/>}
     {showMarkdown&&<MarkdownInsert editor={activeEditor} editable={editable} onClose={()=>setShowMarkdown(false)}/>}
+    {confirmDiscard && <Modal title="Hủy bản nháp đề xuất?" onClose={() => setConfirmDiscard(false)}>
+      <p>Các thay đổi chưa gửi trong bản nháp sẽ bị xóa.</p>
+      <div className="suggestion-discard-actions">
+        <button className="button secondary" onClick={() => setConfirmDiscard(false)}>Tiếp tục sửa</button>
+        <button className="button primary" onClick={suggestion.discard}>Hủy bản nháp</button>
+      </div>
+    </Modal>}
     {showWords && <Modal title="Số từ và ký tự" subtitle={statistics.selected ? 'Vùng văn bản đã chọn' : 'Toàn bộ tài liệu'} onClose={() => setShowWords(false)}><dl className="word-statistics"><div><dt>Số từ</dt><dd>{statistics.words}</dd></div><div><dt>Ký tự (có khoảng trắng)</dt><dd>{statistics.characters}</dd></div><div><dt>Ký tự (không khoảng trắng)</dt><dd>{statistics.withoutSpaces}</dd></div>{!statistics.selected&&<div><dt>{tabbed?'Số trang tab hiện tại':'Số trang'}</dt><dd>{paged?pageCount:'Không phân trang'}</dd></div>}</dl>{statistics.tabs.length>0&&<section aria-label="Thống kê theo tab"><h3>Thống kê theo tab</h3>{statistics.tabs.map(t=><p key={t.id}><strong>{t.title}</strong> · {t.words} từ · {t.characters} ký tự</p>)}</section>}</Modal>}
     {showSymbols && <Modal title="Ký tự đặc biệt" subtitle="Chọn ký tự để chèn tại vị trí con trỏ" onClose={() => setShowSymbols(false)}><div className="special-character-grid">{['©', '®', '™', '°', '±', '×', '÷', '≠', '≤', '≥', '∞', '√', 'π', '∑', 'µ', 'α', 'β', 'Ω', '→', '←', '↑', '↓', '✓', '★', '•', '…', '–', '—', '₫', '€', '£', '¥', '😀', '👍', '🎓', '📚', '✅', '⚠️', '💡', '📌'].map(symbol => <button type="button" key={symbol} disabled={!editable} aria-label={`Chèn ${symbol}`} onClick={() => insertSymbol(symbol)}>{symbol}</button>)}</div></Modal>}
   </div>;
 }
 
-function SessionGate({ session, branchId, user, title, documentRole, members, permissions, onSyncReadyChange, presenceHost, onShare, onRename, onMembersRefresh }: { session: Session; branchId: string; user: User; title: string; documentRole: string; members: Member[]; onSyncReadyChange?: (ready: boolean) => void } & PresencePlacement) {
+function SessionGate({ session, branchId, user, title, documentRole, members, permissions, onSyncReadyChange, reviewRef, branchTools, presenceHost, onShare, onRename, onMembersRefresh }: { session: Session; branchId: string; user: User; title: string; documentRole: string; members: Member[]; onSyncReadyChange?: (ready: boolean) => void } & PresencePlacement) {
   const status = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
   const tabs=usePaneWorkspace(session.doc);
   const tabInstance=useRef({fragment:tabs.fragment,key:0});if(tabInstance.current.fragment!==tabs.fragment)tabInstance.current={fragment:tabs.fragment,key:tabInstance.current.key+1};
@@ -584,11 +634,11 @@ function SessionGate({ session, branchId, user, title, documentRole, members, pe
     session.ready.then(() => { if (active) setReady(true); }).catch((error: unknown) => { if (active) setStartupError(error instanceof Error ? error.message : "Không mở được bản sao tài liệu."); });
     return () => { active = false; };
   }, [session]);
-  if (ready) return <LiveEditor key={tabInstance.current.key} tabs={tabs} session={session} branchId={branchId} user={user} title={title} documentRole={documentRole} members={members} permissions={permissions} onSyncReadyChange={onSyncReadyChange} presenceHost={presenceHost} onShare={onShare} onRename={onRename} onMembersRefresh={onMembersRefresh} />;
+  if (ready) return <LiveEditor key={tabInstance.current.key} tabs={tabs} session={session} branchId={branchId} user={user} title={title} documentRole={documentRole} members={members} permissions={permissions} onSyncReadyChange={onSyncReadyChange} reviewRef={reviewRef} branchTools={branchTools} presenceHost={presenceHost} onShare={onShare} onRename={onRename} onMembersRefresh={onMembersRefresh} />;
   return <div className="editor-bootstrap">{(startupError || status.error) && <div className="editor-notice"><Notice>{startupError || status.error}</Notice></div>}<Loading label={status.connection === "offline" ? "Chưa có bản sao để mở khi ngoại tuyến." : "Đang mở bản sao tài liệu…"} />{(status.connection === "offline" || status.connection === "error") && <div className="bootstrap-retry"><button className="button secondary" onClick={() => session.connect()}><RefreshCw size={16} />Kết nối lại</button></div>}</div>;
 }
 
-export function CollaborativeEditor({ documentId, branchId, user, title, documentRole, members = [], permissions, onSyncReadyChange, presenceHost, onShare, onRename, onMembersRefresh }: { documentId: string; branchId: string; user: User; title: string; documentRole: string; members?: Member[]; onSyncReadyChange?: (ready: boolean) => void } & PresencePlacement) {
+export function CollaborativeEditor({ documentId, branchId, user, title, documentRole, members = [], permissions, onSyncReadyChange, reviewRef, branchTools, presenceHost, onShare, onRename, onMembersRefresh }: { documentId: string; branchId: string; user: User; title: string; documentRole: string; members?: Member[]; onSyncReadyChange?: (ready: boolean) => void } & PresencePlacement) {
   const [session, setSession] = useState<Session | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -599,5 +649,5 @@ export function CollaborativeEditor({ documentId, branchId, user, title, documen
   }, [documentId, branchId, user.id, user.name]);
   if (error) return <div className="editor-notice"><Notice>{error}</Notice></div>;
   if (!session) return <Loading label="Đang mở bản sao tài liệu…" />;
-  return <SessionGate key={`${documentId}-${branchId}`} session={session} branchId={branchId} user={user} title={title} documentRole={documentRole} members={members} permissions={permissions} onSyncReadyChange={onSyncReadyChange} presenceHost={presenceHost} onShare={onShare} onRename={onRename} onMembersRefresh={onMembersRefresh} />;
+  return <SessionGate key={`${documentId}-${branchId}`} session={session} branchId={branchId} user={user} title={title} documentRole={documentRole} members={members} permissions={permissions} onSyncReadyChange={onSyncReadyChange} reviewRef={reviewRef} branchTools={branchTools} presenceHost={presenceHost} onShare={onShare} onRename={onRename} onMembersRefresh={onMembersRefresh} />;
 }

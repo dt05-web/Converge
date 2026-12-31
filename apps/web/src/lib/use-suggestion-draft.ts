@@ -14,6 +14,7 @@ import { makeAssetEditorExtensions } from './asset-node-view';
 
 export function useSuggestionDraft({ documentId, branchId, userId, canEdit, saved }: { documentId: string; branchId: string; userId: string; canEdit: boolean; saved: boolean }) {
   const [mode, setMode] = useState<'editing' | 'suggesting' | 'viewing'>('editing');
+  const [hasChanges, setHasChanges] = useState(false);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, setBusy] = useState(false), [error, setError] = useState('');
   const [titleError, setTitleError] = useState('');
@@ -37,6 +38,8 @@ export function useSuggestionDraft({ documentId, branchId, userId, canEdit, save
       const content = editor.getJSON() as RichContent;
       const changed = JSON.stringify(content) !== JSON.stringify(metadata.current.content);
       metadata.current = { ...metadata.current, content, ...(changed ? { clientRequestId: undefined } : {}) };
+      const base = draftTrackingKey.getState(editor.state)?.base;
+      setHasChanges(!base || !base.eq(editor.state.doc));
       persist(metadata.current); redraw(value => value + 1);
     },
   }, [key]);
@@ -56,7 +59,7 @@ export function useSuggestionDraft({ documentId, branchId, userId, canEdit, save
       if (value.clientRequestId !== undefined && (typeof value.clientRequestId !== 'string' || !/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(value.clientRequestId))) delete value.clientRequestId;
       // Earlier versions submitted this default when a saved, pending title was blank.
       if (value.clientRequestId && !value.title.trim()) value.title = 'Góp ý chỉnh sửa';
-      metadata.current = value; setDraft(value); editor.commands.setContent(value.content, { emitUpdate: false }); setMode('suggesting');
+      metadata.current = value; setDraft(value); editor.chain().setContent(value.content, { emitUpdate: false }).setMeta('addToHistory', false).run(); setMode('suggesting');
     } catch { /* An invalid local draft does not replace the collaborative document. */ }
   }, [editor, key, canEdit]);
   useEffect(()=>{
@@ -68,6 +71,8 @@ export function useSuggestionDraft({ documentId, branchId, userId, canEdit, save
     if(!editor||editor.isDestroyed||!draftTrackingKey.getState(editor.state))return;
     const base=draft?.baseContent;
     editor.view.dispatch(editor.state.tr.setMeta(draftTrackingKey,base?editor.schema.nodeFromJSON(base):null).setMeta('addToHistory',false));
+    const original = draftTrackingKey.getState(editor.state)?.base;
+    setHasChanges(!original || !original.eq(editor.state.doc));
   },[editor,draft?.baseContent]);
   useEffect(() => { editor?.setEditable(canEdit && mode === 'suggesting' && !busy); }, [editor, canEdit, mode, busy]);
   useEffect(() => {
@@ -96,7 +101,7 @@ export function useSuggestionDraft({ documentId, branchId, userId, canEdit, save
       if(region&&JSON.stringify(validateContent(region.content))!==JSON.stringify(state.content)){setError('Vùng chọn khác bản gốc đã lưu. Hãy mở đề xuất trên bản máy chủ gần nhất.');return;}
       const value:Draft={baseRevision:state.revision,content:state.content,baseContent:state.content,title:'Góp ý chỉnh sửa',historicalBase:true};
       if(!persist(value)){setError('Không thể lưu bản nháp ngoại tuyến.');return;}
-      metadata.current=value;editor.commands.setContent(value.content,{emitUpdate:false});setDraft(value);setMode(next);
+      metadata.current=value;editor.chain().setContent(value.content, { emitUpdate: false }).setMeta('addToHistory', false).run();setDraft(value);setMode(next);
       if(region)editor.commands.setTextSelection({from:region.from,to:region.to});
       return true;
     }
@@ -107,7 +112,7 @@ export function useSuggestionDraft({ documentId, branchId, userId, canEdit, save
       if (region && JSON.stringify(validateContent(region.content)) !== JSON.stringify(validateContent(state.content))) {setError('Nội dung trên máy chủ đã thay đổi. Chọn lại vùng văn bản rồi thử lại.');return;}
       const value:Draft = { baseRevision: state.revision, content: state.content,baseContent:state.content, title: 'Góp ý chỉnh sửa' };
       metadata.current = value;
-      editor.commands.setContent(state.content,{emitUpdate:false}); setDraft(value); persist(value); setMode(next);
+      editor.chain().setContent(state.content, { emitUpdate: false }).setMeta('addToHistory', false).run(); setDraft(value); persist(value); setMode(next);
       if(region) editor.commands.setTextSelection({from:region.from,to:region.to});
       return true;
     } catch (error) { if (alive.current && run === operation.current) setError(errorMessage(error)); }
@@ -147,5 +152,5 @@ export function useSuggestionDraft({ documentId, branchId, userId, canEdit, save
     }
     finally { if (alive.current && run === operation.current) { operationKind.current = null; setBusy(false); } }
   }
-  return { mode, changeMode, editor, draft, setTitle, titleError, publish, discard, busy, error };
+  return { mode, changeMode, editor, draft, hasChanges, setTitle, titleError, publish, discard, busy, error };
 }

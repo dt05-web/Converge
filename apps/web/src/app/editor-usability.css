@@ -416,3 +416,37 @@
   .document-shell .docs-menu-items {gap:0;justify-content:space-between}
   .document-shell .docs-menu-items .docs-menu>button {font-size:11px;padding-inline:2px}
 }
+
+@media screen {
+  .document-shell .editor-controls .format-group {
+    border-color: #b9c8c5;
+  }
+  .document-shell .editor-controls .format-toolbar :is(button, select, input):enabled,
+  .document-shell .docs-menu-items .docs-menu > button,
+  .document-shell .editor-controls-right :is(button, select):enabled,
+  .document-shell .editor-review-shortcuts .icon-button:enabled {
+    color: #243747;
+  }
+  .document-shell .editor-controls .format-button svg,
+  .document-shell .editor-review-shortcuts .icon-button svg {
+    stroke-width: 2;
+  }
+  .document-shell .editor-controls .format-toolbar :is(button, select):enabled:hover,
+  .document-shell .docs-menu-items .docs-menu > button:hover,
+  .document-shell .editor-controls-right button:enabled:hover,
+  .document-shell .editor-review-shortcuts .icon-button:enabled:hover {
+    background-color: #dce6e9;
+  }
+  .document-shell .editor-controls .format-toolbar button:enabled:is(.active, [aria-pressed="true"], [aria-expanded="true"]),
+  .document-shell .docs-menu-items .docs-menu > button[aria-expanded="true"],
+  .document-shell .editor-controls-right button:enabled:is([aria-pressed="true"], [aria-expanded="true"]),
+  .document-shell .editor-review-shortcuts .icon-button:enabled[aria-pressed="true"] {
+    background-color: #c6e6dc;
+    color: #104e44;
+    box-shadow: inset 0 0 0 1px #80b5a6;
+  }
+  .document-shell .editor-controls .format-color > span {
+    border-bottom-width: 4px;
+    box-shadow: 0 1px #85938f;
+  }
+}

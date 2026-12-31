@@ -1,5 +1,5 @@
 "use client";
-import {useId} from 'react';
+import {useId,type ReactNode} from 'react';
 import {Check,ChevronDown,X} from 'lucide-react';
 const paletteColors = [
   ['#000000','Đen'], ['#444444','Xám đậm'], ['#777777','Xám'], ['#aaaaaa','Xám nhạt'],
@@ -23,11 +23,13 @@ type ColorPaletteProps = {
   disabled?:boolean;
   allowClear?:boolean;
   preview?:string;
+  trigger?:ReactNode;
+  customColor?:string;
   onSelect:(color:string)=>void;
   onEscape?:()=>void;
 };
 
-export function ColorPalette({label,active,colors=[],disabled,allowClear,preview,onSelect,onEscape}:ColorPaletteProps){
+export function ColorPalette({label,active,colors=[],disabled,allowClear,preview,trigger,customColor,onSelect,onEscape}:ColorPaletteProps){
   const id=useId();
     const swatches = (items:string[]) => items.map((color,index)=>{
       const name = presets.get(color) ?? 'Màu tùy chỉnh '+(index+1);
@@ -38,9 +40,9 @@ export function ColorPalette({label,active,colors=[],disabled,allowClear,preview
       </button>;
     });
   return <>
-      <button type="button" className={preview?"table-palette-trigger":"format-button format-palette-trigger"} aria-label={label} title={label}
+      <button type="button" className={preview?"table-palette-trigger":"format-button format-color"} aria-label={label} title={label}
         disabled={disabled} popoverTarget={id} onMouseDown={e=>e.preventDefault()}>
-        {preview&&<span className="table-color-preview" style={{backgroundColor:active||undefined}}>{!active&&preview}</span>}<ChevronDown size={15} aria-hidden="true"/>
+        {trigger ?? <><span className="table-color-preview" style={{backgroundColor:active||undefined}}>{!active&&preview}</span><ChevronDown size={15} aria-hidden="true"/></>}
       </button>
       <div id={id} popover="auto" className="format-color-palette" role="group" aria-label={label}
         onMouseDown={e=>e.preventDefault()}
@@ -72,6 +74,11 @@ export function ColorPalette({label,active,colors=[],disabled,allowClear,preview
         <div role="group" aria-label="Màu có sẵn">
           <strong>Màu có sẵn</strong><div className="format-swatches">{swatches([...presets.keys()])}</div>
         </div>
+        {customColor && <label className="format-custom-color">
+          Màu tùy chỉnh
+          <input type="color" defaultValue={customColor} key={customColor}
+            onChange={event=>onSelect(event.target.value)}/>
+        </label>}
       </div>
   </>;
 }

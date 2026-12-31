@@ -191,14 +191,12 @@ function ColorTools({editor,locked,userId}:{editor:Editor|null;locked:boolean;us
     const value = editor?.getAttributes(kind==='text'?'textStyle':'highlight').color;
     const active = typeof value==='string' && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : '';
     const current = active || (kind==='text'?'#182c2d':'#fef08a');
-    return <div className="format-color-tools" key={kind}>
-      <label className="format-color" title={kind==='text'?'Màu chữ':'Màu tô sáng'}>
-        <span aria-hidden="true" style={{borderColor:current}}>{kind==='text'?<Type size={16}/>:<Highlighter size={16}/>}</span>
-        <input type="color" aria-label={kind==='text'?'Màu chữ':'Màu tô sáng tùy chỉnh'} value={current} disabled={locked} onChange={e=>apply(kind,e.target.value)}/>
-      </label>
-      <ColorPalette label={label} active={active} colors={colors} disabled={locked}
-        onSelect={color=>apply(kind,color)} onEscape={()=>editor?.commands.focus()} allowClear/>
-    </div>;
+    return <ColorPalette key={kind} label={label} active={active} colors={colors} disabled={locked}
+      trigger={<span aria-hidden="true" style={{borderColor:current}}>
+        {kind==='text'?<Type size={16}/>:<Highlighter size={16}/>}
+      </span>}
+      customColor={current} onSelect={color=>apply(kind,color)}
+      onEscape={()=>editor?.commands.focus()} allowClear/>;
   })}</>;
 }
 function ListOptions({editor,locked}:{editor:Editor|null;locked:boolean}){

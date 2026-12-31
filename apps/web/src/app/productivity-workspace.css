@@ -316,7 +316,6 @@
 .document-outline > button:hover { background: #e8f2ef; color: #267568; }
 .document-shell .collaboration-inspector.inspector { background: #fff; border-left-color: var(--line); }
 .document-shell .collaboration-dock { background: #f7f8fa; border-left-color: var(--line); }
-.document-shell .review-panel-tabs button[aria-selected="true"] { color: #267568; border-color: #267568; }
 .document-shell .review-panel-heading h2 { color: #182523; }
 .document-shell .review-thread { border-radius: 8px; }
 .document-shell .review-comment-form { background: #f7f8fa; }
@@ -388,8 +387,7 @@
  .document-shell .editor-secondary-tools{max-height:30px}
  .document-shell .editor-secondary-tools .smart-content-controls{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding:2px 6px}
  .document-shell .editor-secondary-tools .smart-content-controls button{white-space:nowrap}
- .document-shell .editor-feedback .suggestion-banner{overflow-x:auto;flex-wrap:nowrap}
- .document-shell .editor-feedback .suggestion-banner>span{flex:0 0 auto}
+ .document-shell .editor-feedback .suggestion-banner{overflow:auto;flex-wrap:wrap}
 }
 @media screen and (max-height:600px) and (max-width:1100px){
  .document-shell .document-heading.topbar{min-height:0;max-height:100px}

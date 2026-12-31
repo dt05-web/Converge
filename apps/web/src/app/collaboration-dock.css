@@ -31,7 +31,6 @@
 .document-shell .collaboration-inspector .review-panel-heading { padding-top: 12px; padding-bottom: 10px; }
 .document-shell .collaboration-inspector .review-panel-heading .eyebrow { display: none; }
 .document-shell .collaboration-inspector .review-panel-heading h2 { font-size: 15px; margin-top: 0; }
-.document-shell .collaboration-inspector .review-panel-tabs button { font-size: 10px; gap: 4px; }
 .document-shell .editor-footer { justify-content: flex-start; gap: 12px; }
 .document-shell .editor-footer > span:nth-child(2) { margin-left: auto; }
 .footer-server-status { display: inline-flex; align-items: center; gap: 5px; color: #7b978b; }

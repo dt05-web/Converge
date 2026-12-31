@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Check, GitBranch, GitMerge, Pencil, Plus, Share2, X, ClipboardCheck } from "lucide-react";
@@ -7,8 +7,8 @@ import { api, ApiError, errorMessage, roleLabel, type Branch, type DocumentRecor
 import { useAuth } from "@/lib/use-auth";
 import { Shell, WorkspaceMenuButton } from "@/components/shell";
 import { Loading, Modal, Notice } from "@/components/ui";
-import { CollaborativeEditor } from "@/components/collaborative-editor";
 import { DocumentCall } from "@/components/document-call";
+import { CollaborativeEditor } from "@/components/collaborative-editor";
 import { MergePanel } from "@/components/merge-panel";
 import {BranchApproval,BranchChanges} from '@/components/branch-approval';
 import { RequestAccess, SharingControls, ExpiryControl } from '@/components/sharing-controls';
@@ -28,7 +28,7 @@ export default function DocumentPage() {
   const [error, setError] = useState("");
   const [dialogError, setDialogError] = useState("");
   const [dialog, setDialog] = useState<"share" | "branch" | "merge" | null>(null);
-  const [branchReviewOpen,setBranchReviewOpen]=useState(false);
+  const reviewRef = useRef<(() => void) | null>(null);
   const [busy, setBusy] = useState(false);
   const [branchName, setBranchName] = useState("");
   const [memberEmail, setMemberEmail] = useState("");
@@ -173,11 +173,10 @@ export default function DocumentPage() {
       </div>
       <div className="branch-bar" title="Mỗi nhánh có nội dung và phiên cộng tác riêng."><div className="branch-selector"><GitBranch size={16} /><select aria-label="Nhánh tài liệu" value={branchId} onChange={event => { const branch = branches.find(item => item.id === event.target.value); if (branch) selectBranch(branch); }}>{branches.map(branch => <option key={branch.id} value={branch.id}>{branch.name}{branch.isMain ? ' · chính' : ' · phụ'}</option>)}</select></div>{editable && <button className="text-button branch-add" aria-label="Tạo nhánh" title="Tạo nhánh" onClick={() => openDialog('branch')}><Plus size={15} /><span>Tạo nhánh</span></button>}</div>
       <Link href="/" className="document-mobile-back" aria-label="Tài liệu của bạn"><ArrowLeft size={16}/>Tài liệu</Link>
-      <div className="document-heading-actions">{selectedBranch&&<button type="button" className="button secondary small" aria-label="Rà soát" title="Phê duyệt và theo dõi thay đổi" onClick={()=>setBranchReviewOpen(true)}><ClipboardCheck size={16}/><span>Rà soát</span></button>}<button className="button secondary small" onClick={() => openDialog('merge')}><GitMerge size={16} />Hợp nhất</button><DocumentCall owner={owner} key={id + user.id} documentId={id} user={user} members={members} /><div className="document-presence-slot" ref={setPresenceHost} /><button className="button primary small" onClick={() => openDialog('share')}><Share2 size={16} />Chia sẻ</button></div>
+      <div className="document-heading-actions">{selectedBranch&&<button type="button" className="button secondary small" aria-label="Rà soát" title="Đề xuất, phê duyệt và theo dõi thay đổi" onClick={()=>reviewRef.current?.()}><ClipboardCheck size={16}/><span>Rà soát</span></button>}<button className="button secondary small" onClick={() => openDialog('merge')}><GitMerge size={16} />Hợp nhất</button><DocumentCall owner={owner} key={id + user.id} documentId={id} user={user} members={members} /><div className="document-presence-slot" ref={setPresenceHost} /><button className="button primary small" onClick={() => openDialog('share')}><Share2 size={16} />Chia sẻ</button></div>
     </header>
-    {selectedBranch&&branchReviewOpen&&<Modal title="Rà soát nhánh" onClose={()=>setBranchReviewOpen(false)}><div className="branch-review-tools"><BranchApproval key={'approval-'+branchId} documentId={id} branchId={branchId} owner={owner} userId={user.id} members={members} saved={syncReady} revision={selectedBranch.revision}/><BranchChanges key={'changes-'+branchId} documentId={id} branchId={branchId} userId={user.id} revision={selectedBranch.revision}/></div></Modal>}
     {error && <div className="workspace-notice"><Notice>{error}</Notice></div>}
-    {branchId && <CollaborativeEditor key={branchId} documentId={id} branchId={branchId} user={user} title={document.title} documentRole={document.role} permissions={permissions} members={members} onSyncReadyChange={setSyncReady} presenceHost={presenceHost} onShare={() => openDialog('share')} onRename={owner ? startRename : undefined} onMembersRefresh={refresh} />}</main>{dialog === "branch" && <Modal title="Tạo nhánh tài liệu" subtitle={`Tạo bản nháp độc lập từ nhánh “${selectedBranch?.name || "hiện tại"}”.`} onClose={() => { if (!busy) setDialog(null); }}><form noValidate onSubmit={createBranch}>{dialogError && <Notice>{dialogError}</Notice>}<label className="field">Tên nhánh<input name="name" aria-label="Tên nhánh" autoFocus required disabled={busy} value={branchName}
+    {branchId && <CollaborativeEditor reviewRef={reviewRef} branchTools={selectedBranch && <div className="branch-review-tools"><BranchApproval key={'approval-'+branchId} documentId={id} branchId={branchId} owner={owner} userId={user.id} members={members} saved={syncReady} revision={selectedBranch.revision}/><BranchChanges key={'changes-'+branchId} documentId={id} branchId={branchId} userId={user.id} revision={selectedBranch.revision}/></div>} key={branchId} documentId={id} branchId={branchId} user={user} title={document.title} documentRole={document.role} permissions={permissions} members={members} onSyncReadyChange={setSyncReady} presenceHost={presenceHost} onShare={() => openDialog('share')} onRename={owner ? startRename : undefined} onMembersRefresh={refresh} />}</main>{dialog === "branch" && <Modal title="Tạo nhánh tài liệu" subtitle={`Tạo bản nháp độc lập từ nhánh “${selectedBranch?.name || "hiện tại"}”.`} onClose={() => { if (!busy) setDialog(null); }}><form noValidate onSubmit={createBranch}>{dialogError && <Notice>{dialogError}</Notice>}<label className="field">Tên nhánh<input name="name" aria-label="Tên nhánh" autoFocus required disabled={busy} value={branchName}
           onChange={event => { setBranchName(event.target.value); clearField("name"); }}
           aria-invalid={Boolean(fieldErrors.name)} aria-describedby={fieldErrors.name ? `${fieldId}-name` : undefined} placeholder="Ví dụ: chỉnh sửa chương 2" />
         <FieldError id={`${fieldId}-name`} message={fieldErrors.name} /></label>
