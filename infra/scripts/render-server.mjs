@@ -7,7 +7,7 @@ import { buildApp, hashPassword } from '../../apps/server/dist/app.js';
 
 function isSocket(url) {
   const path = url.split('?')[0];
-  return path === '/sync' || path === '/presence';
+  return path === '/sync' || path === '/presence' || /^\/api\/documents\/[^/]+\/call\/socket$/.test(path);
 }
 
 export function createGateway(app, handle) {

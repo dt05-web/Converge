@@ -13,6 +13,7 @@ import { loadConfig, type Config } from './config.js';
 import { Database, binary, type Queryable } from './database.js';
 import { Collaboration } from './collaboration.js';
 import { ChatService } from './chat.js';
+import { registerCalls } from './calls.js';
 import { PresenceService } from './presence.js';
 import { consumeVerification, requestVerification, requireMail, smtpSender, type SendVerification } from './email-verification.js';
 import { ReviewService } from './review.js';
@@ -93,6 +94,8 @@ export async function buildApp(options: { config?:Config; database?:Database; ht
   });
   collaboration=new Collaboration(db,config,presence,options.testOnlyExperimentalTableOrder===true);
   const chat=new ChatService(db,collaboration);
+  const calls=registerCalls(app,db,config);
+  collaboration.onAccessChange=calls.revoke;
   collaboration.setTypingHandler((documentId,user,recipientId,isTyping)=>chat.typing(documentId,user,recipientId,isTyping));
 
   app.addHook('onRequest',async(request,reply)=>{
@@ -673,6 +676,6 @@ export async function buildApp(options: { config?:Config; database?:Database; ht
   new RecoveryService(db,collaboration).register(app);
   presence.register(app);
   collaboration.register(app);
-  app.addHook('onClose',async()=>{collaboration.close();await presence.close();try {await db.close();} finally {await assets.close();}});
+  app.addHook('onClose',async()=>{await calls.close();collaboration.close();await presence.close();try {await db.close();} finally {await assets.close();}});
   return {app,db,collaboration,presence,config};
 }
