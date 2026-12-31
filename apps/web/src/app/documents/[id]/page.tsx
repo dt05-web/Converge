@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/use-auth";
 import { Shell, WorkspaceMenuButton } from "@/components/shell";
 import { Loading, Modal, Notice } from "@/components/ui";
 import { CollaborativeEditor } from "@/components/collaborative-editor";
+import { DocumentCall } from "@/components/document-call";
 import { MergePanel } from "@/components/merge-panel";
 import {BranchApproval,BranchChanges} from '@/components/branch-approval';
 import { RequestAccess, SharingControls, ExpiryControl } from '@/components/sharing-controls';
@@ -172,7 +173,7 @@ export default function DocumentPage() {
       </div>
       <div className="branch-bar" title="Mỗi nhánh có nội dung và phiên cộng tác riêng."><div className="branch-selector"><GitBranch size={16} /><select aria-label="Nhánh tài liệu" value={branchId} onChange={event => { const branch = branches.find(item => item.id === event.target.value); if (branch) selectBranch(branch); }}>{branches.map(branch => <option key={branch.id} value={branch.id}>{branch.name}{branch.isMain ? ' · chính' : ' · phụ'}</option>)}</select></div>{editable && <button className="text-button branch-add" aria-label="Tạo nhánh" title="Tạo nhánh" onClick={() => openDialog('branch')}><Plus size={15} /><span>Tạo nhánh</span></button>}</div>
       <Link href="/" className="document-mobile-back" aria-label="Tài liệu của bạn"><ArrowLeft size={16}/>Tài liệu</Link>
-      <div className="document-heading-actions">{selectedBranch&&<button type="button" className="button secondary small" aria-label="Rà soát" title="Phê duyệt và theo dõi thay đổi" onClick={()=>setBranchReviewOpen(true)}><ClipboardCheck size={16}/><span>Rà soát</span></button>}<button className="button secondary small" onClick={() => openDialog('merge')}><GitMerge size={16} />Hợp nhất</button><div className="document-presence-slot" ref={setPresenceHost} /><button className="button primary small" onClick={() => openDialog('share')}><Share2 size={16} />Chia sẻ</button></div>
+      <div className="document-heading-actions">{selectedBranch&&<button type="button" className="button secondary small" aria-label="Rà soát" title="Phê duyệt và theo dõi thay đổi" onClick={()=>setBranchReviewOpen(true)}><ClipboardCheck size={16}/><span>Rà soát</span></button>}<button className="button secondary small" onClick={() => openDialog('merge')}><GitMerge size={16} />Hợp nhất</button><DocumentCall owner={owner} key={id + user.id} documentId={id} user={user} members={members} /><div className="document-presence-slot" ref={setPresenceHost} /><button className="button primary small" onClick={() => openDialog('share')}><Share2 size={16} />Chia sẻ</button></div>
     </header>
     {selectedBranch&&branchReviewOpen&&<Modal title="Rà soát nhánh" onClose={()=>setBranchReviewOpen(false)}><div className="branch-review-tools"><BranchApproval key={'approval-'+branchId} documentId={id} branchId={branchId} owner={owner} userId={user.id} members={members} saved={syncReady} revision={selectedBranch.revision}/><BranchChanges key={'changes-'+branchId} documentId={id} branchId={branchId} userId={user.id} revision={selectedBranch.revision}/></div></Modal>}
     {error && <div className="workspace-notice"><Notice>{error}</Notice></div>}

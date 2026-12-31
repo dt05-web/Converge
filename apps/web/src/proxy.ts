@@ -18,7 +18,21 @@ export function proxy(request: NextRequest) {
   }
 
   const syncUrl = process.env.NEXT_PUBLIC_SYNC_URL;
-  if (syncUrl && /^wss:\/\//i.test(syncUrl)) connections.add(new URL(syncUrl).origin);
+  const requested = new URL(request.url);
+  const localPreview = publicOrigin?.protocol === 'http:' && requested.protocol === 'http:' &&
+    ['localhost','127.0.0.1'].includes(publicOrigin.hostname) &&
+    ['localhost','127.0.0.1'].includes(requested.hostname) && requested.port === publicOrigin.port;
+  if (syncUrl && (/^wss:\/\//i.test(syncUrl) || (localPreview && /^ws:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\//i.test(syncUrl))))
+    connections.add(new URL(syncUrl).origin);
+  const livekit = process.env.LIVEKIT_URL;
+  if (livekit) {
+    const endpoint = new URL(livekit);
+    const local = localPreview && ['localhost','127.0.0.1'].includes(endpoint.hostname);
+    if (endpoint.protocol === 'wss:' || (local && endpoint.protocol === 'ws:')) {
+      connections.add(endpoint.origin);
+      connections.add(endpoint.origin.replace(/^ws/, 'http'));
+    }
+  }
   if (process.env.NEXT_PUBLIC_GA_ENABLED === 'true') {
     connections.add('https://*.google-analytics.com');
     connections.add('https://*.analytics.google.com');

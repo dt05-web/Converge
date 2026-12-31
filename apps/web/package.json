@@ -12,6 +12,8 @@
     "@converge/collaboration": "*",
     "@converge/shared": "*",
     "@fontsource/be-vietnam-pro": "5.3.0",
+    "@noble/curves": "2.5.2",
+    "@noble/hashes": "2.5.1",
     "@tiptap/extension-collaboration": "^3.0.0",
     "@tiptap/extension-collaboration-caret": "^3.32.2",
     "@tiptap/react": "^3.0.0",
@@ -19,12 +21,14 @@
     "@tiptap/y-tiptap": "^3.0.0",
     "docx": "^9.16.2",
     "jszip": "3.10.2",
+    "livekit-client": "2.26.3",
     "lucide-react": "^0.468.0",
     "mammoth": "^1.13.0",
     "marked": "18.4.0",
     "next": "16.4.5",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "ts-mls": "2.1.0",
     "yjs": "^13.6.27"
   },
   "devDependencies": {

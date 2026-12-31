@@ -34,7 +34,7 @@ export function createGateway(app, handle, relay) {
 export async function startWeb() {
   const worker = new Worker(new URL('./render-web.mjs', import.meta.url), {
     execArgv: [],
-    env: { NODE_ENV: 'production', PUBLIC_ORIGIN: process.env.PUBLIC_ORIGIN, NEXT_TELEMETRY_DISABLED: '1' },
+    env: { NODE_ENV: 'production', PUBLIC_ORIGIN: process.env.PUBLIC_ORIGIN, ...(process.env.LIVEKIT_URL ? { LIVEKIT_URL: process.env.LIVEKIT_URL } : {}), NEXT_TELEMETRY_DISABLED: '1' },
   });
   const [port] = await once(worker, 'message');
   const handle = (request, response) => new Promise((resolve, reject) => {

@@ -1,5 +1,5 @@
 import { createPublicKey, randomUUID, verify } from 'node:crypto';
-import type { FastifyInstance, FastifyRequest } from 'fastify';
+import type { FastifyInstance } from 'fastify';
 import { AccessToken, RoomServiceClient } from 'livekit-server-sdk';
 import type { WebSocket } from 'ws';
 import { z } from 'zod';
@@ -22,7 +22,7 @@ const command = z.discriminatedUnion('type', [
 type Command = z.infer<typeof command>;
 type Peer = {
   socket: WebSocket; userId: string; session: string; deviceId: string; key: string;
-  expiresAt: number; package?: { data: string; signature: string }; confirmation?: string;
+  expiresAt: number; lastPong: number; package?: { data: string; signature: string }; confirmation?: string;
 };
 type Room = {
   id: string; documentId: string; starter: string; peers: Map<string, Peer>;
@@ -58,9 +58,11 @@ export function registerCalls(app: FastifyInstance, db: Database, config: Config
     try {
       await media!.deleteRoom(name);
       pendingDeletes.delete(name);
+      return true;
     } catch {
       pendingDeletes.add(name);
       app.log.error('LiveKit room deletion failed, retrying');
+      return false;
     }
   }
   async function rotate(room: Room) {
@@ -76,7 +78,10 @@ export function registerCalls(app: FastifyInstance, db: Database, config: Config
       send(peer, { type: 'rotate', id: room.id, epoch: room.epoch, roster });
     }
     if (!roster.length) rooms.delete(room.documentId);
-    if (previous) await deleteMedia(previous);
+    if (previous && !await deleteMedia(previous)) {
+      await remove(room, () => true, 'MEDIA_CLEANUP_FAILED');
+      return;
+    }
     if (roster.length) {
       const expected = room.epoch;
       room.timeout = setTimeout(() => void serial(room.documentId, async () => {
@@ -106,7 +111,7 @@ export function registerCalls(app: FastifyInstance, db: Database, config: Config
          WHERE s.token_hash=$1 AND s.user_id=$2 AND m.document_id=$3
          AND s.expires_at>now() AND (m.access_expires_at IS NULL OR m.access_expires_at>now())`,
         [peer.session, peer.userId, room.documentId]);
-      if (!result.rows.length || peer.socket.readyState !== 1) invalid.add(peer);
+      if (!result.rows.length || peer.socket.readyState !== 1 || Date.now() - peer.lastPong > 15_000) invalid.add(peer);
       else peer.expiresAt = new Date(result.rows[0].expires).getTime();
     }
     if (invalid.size) await remove(room, p => invalid.has(p), 'ACCESS_REVOKED');
@@ -116,7 +121,17 @@ export function registerCalls(app: FastifyInstance, db: Database, config: Config
     if (!await checkAccess(room)) return;
     const name = randomUUID();
     room.media = name;
-    await media!.createRoom({ name, emptyTimeout: 30, departureTimeout: 5 });
+    try {
+      await media!.createRoom({ name, emptyTimeout: 30, departureTimeout: 5 });
+    } catch {
+      await remove(room, () => true, 'MEDIA_FAILED');
+      return;
+    }
+    if (!await checkAccess(room)) return;
+    if ([...room.peers.values()].some(p => p.expiresAt - Date.now() < 1000)) {
+      await remove(room, p => p.expiresAt - Date.now() < 1000, 'ACCESS_REVOKED');
+      return;
+    }
     const grants = await Promise.all([...room.peers.values()].map(async peer => {
       const token = new AccessToken(kit.apiKey, kit.apiSecret, {
         identity: peer.deviceId, ttl: Math.min(20, Math.floor((peer.expiresAt - Date.now()) / 1000))
@@ -131,8 +146,10 @@ export function registerCalls(app: FastifyInstance, db: Database, config: Config
   async function process(room: Room, peer: Peer, message: Exclude<Command, { type: 'enter' }>) {
     if (message.type === 'leave') return remove(room, p => p === peer, 'LEFT');
     if (message.type === 'end') {
-      if (room.starter !== peer.userId && (await documentGrant(db, room.documentId, peer.userId)).role !== 'owner')
-        throw new HttpError(403, 'Không có quyền kết thúc cuộc gọi.');
+      if (room.starter !== peer.userId && (await documentGrant(db, room.documentId, peer.userId)).role !== 'owner') {
+        send(peer, { type: 'denied', reason: 'END_FORBIDDEN' });
+        return;
+      }
       return remove(room, () => true, 'ENDED');
     }
     if (message.epoch !== room.epoch) return;
@@ -212,16 +229,17 @@ export function registerCalls(app: FastifyInstance, db: Database, config: Config
           [message.deviceId, userId, message.key]);
         if (!device.rows.length || socket.readyState !== 1) throw Error('Device mismatch');
         const active: Room = room ?? { id: randomUUID(), documentId: id, starter: userId, epoch: 0, peers: new Map(), welcome: false };
-        peer = { socket, userId, session: hashToken(request.cookies[sessionCookie]!), deviceId: message.deviceId, key: message.key, expiresAt: grant.expiresAt };
+        peer = { socket, userId, session: hashToken(request.cookies[sessionCookie]!), deviceId: message.deviceId,
+          key: message.key, expiresAt: grant.expiresAt, lastPong: Date.now() };
         clearTimeout(deadline);
         active.peers.set(userId, peer);
         rooms.set(id, active);
         if (await checkAccess(active)) await rotate(active);
       } catch {
-        socket.close(1008, 'Call rejected');
         const active = rooms.get(id);
         if (active && peer && active.peers.get(userId) === peer)
           await remove(active, p => p === peer, 'REJECTED');
+        else socket.close(1008, 'Call rejected');
       }
     }));
     socket.on('close', () => {
@@ -232,11 +250,13 @@ export function registerCalls(app: FastifyInstance, db: Database, config: Config
         if (room && peer) await remove(room, p => p === peer, 'DISCONNECTED');
       });
     });
+    socket.on('pong', () => { if (peer) peer.lastPong = Date.now(); });
     socket.on('error', () => socket.terminate());
   });
 
   const sweep = setInterval(() => {
     for (const room of rooms.values()) {
+      for (const peer of room.peers.values()) if (peer.socket.readyState === 1) peer.socket.ping();
       if (locks.has(room.documentId)) continue;
       void serial(room.documentId, async () => {
         try { await checkAccess(room); }
@@ -247,12 +267,17 @@ export function registerCalls(app: FastifyInstance, db: Database, config: Config
   }, 1000);
   sweep.unref();
   return {
-    revoke(documentId?: string, userId?: string, session?: string) {
+    revoke(documentId?: string, userId?: string, session?: string, refreshGrant = false) {
       for (const room of rooms.values()) {
         if (documentId && room.documentId !== documentId) continue;
         void serial(room.documentId, async () => {
-          if (rooms.get(room.documentId) === room)
-            await remove(room, p => (!userId || p.userId === userId) && (!session || p.session === session), 'ACCESS_REVOKED');
+          if (rooms.get(room.documentId) !== room) return;
+          if (refreshGrant) {
+            try { await checkAccess(room); }
+            catch { await remove(room, () => true, 'ACCESS_CHECK_FAILED'); }
+            return;
+          }
+          await remove(room, p => (!userId || p.userId === userId) && (!session || p.session === session), 'ACCESS_REVOKED');
         });
       }
     },
