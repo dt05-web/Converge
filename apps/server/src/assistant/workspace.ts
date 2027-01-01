@@ -1,3 +1,4 @@
+import {knowledgeExample} from './knowledge-guide.js';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import {randomUUID} from 'node:crypto';
 import {z} from 'zod';
@@ -30,10 +31,12 @@ function localChatAnswer(request:string,modelAvailable:boolean):string|null{
  if(/^(?:ban la ai|ban ten gi|ban co the lam gi|ban lam duoc gi|converge ai la gi)$/u.test(text)){
   return 'Mình là Converge AI. Bạn có thể tìm tài liệu theo tên hoặc nội dung, xem bộ nhớ cá nhân và tra cứu nghiên cứu qua Crossref. Để hỏi về một tài liệu cụ thể, hãy mở tài liệu đó và chọn AI.';
  }
- if(modelAvailable)return null;
- if(/^(?:(?:hay |ban )?giai thich (?:ve )?crdt(?: mot cach de hieu| de hieu| cho toi)?|crdt (?:la gi|hoat dong nhu the nao))$/u.test(text)){
-  return 'CRDT là cấu trúc dữ liệu giúp các bản sao đồng bộ sau khi nhiều người chỉnh sửa cùng lúc. Ví dụ, hai người cùng thêm chữ khi mất mạng. Khi kết nối lại, hệ thống trao đổi các thay đổi và áp dụng quy tắc hợp nhất để cả hai thấy cùng một nội dung. Nếu cả hai sửa cùng một số, kết quả vẫn cần được kiểm tra vì CRDT không tự hiểu ý định của từng người.';
+ if(/^(?:(?:hay |ban )?giai thich (?:ve )?crdt(?: mot cach de hieu| de hieu| cho toi)?|crdt (?:la gi|hoat dong nhu the nao))(?: (?:giai thich )?bang (?:mot )?vi du(?: thuc te| hai nguoi cung sua mot tai lieu)?)?$/u.test(text)){
+  return 'CRDT là cấu trúc dữ liệu giúp các bản sao đạt cùng trạng thái sau khi nhận đủ các cập nhật. Ví dụ, hai người cùng sửa 10 thành 15. Nếu hệ thống gộp hai thao tác chèn chữ số 5, cả hai có thể cùng thấy 155. Khi đó bản sao đã đồng bộ nhưng kết quả sai ý định. Cần cảnh báo để người dùng kiểm tra và quyết định cách sửa.';
  }
+ const example=knowledgeExample(request);
+ if(example)return example;
+ if(modelAvailable)return null;
  if(/^(?:hay )?(?:goi y|lap|tao|viet|cho toi) (?:mot )?dan y (?:bao cao )?(?:khoa luan|do an)(?: tot nghiep)?$/u.test(text)){
   return 'Bạn có thể chia báo cáo khóa luận thành 5 phần.\n\n1. **Mở đầu** – Nêu vấn đề, mục tiêu và phạm vi.\n2. **Cơ sở lý thuyết** – Trình bày công nghệ và các công trình liên quan.\n3. **Phân tích và thiết kế** – Mô tả yêu cầu, kiến trúc và dữ liệu.\n4. **Triển khai và đánh giá** – Nêu cách thực hiện, kịch bản kiểm thử và kết quả đo.\n5. **Kết luận** – Tổng kết kết quả, hạn chế và hướng phát triển.\n\nCuối báo cáo, bổ sung tài liệu tham khảo và phụ lục theo mẫu của trường.';
  }
