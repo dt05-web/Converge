@@ -11,7 +11,8 @@ test('Render gateway serves the editor and persists colors', { timeout: 90000 },
   process.env.PGLITE_DATA_DIR = 'memory://';
   process.env.PUBLIC_ORIGIN = origin;
   delete process.env.DATABASE_URL;
-  const { app } = await buildApp({ testOnlySkipEmailVerification: true });
+  const { app, db } = await buildApp({ testOnlySkipEmailVerification: true });
+  await db.query('SELECT id, user_id, public_key FROM call_devices LIMIT 0');
   t.after(() => app.close());
   await app.ready();
   const web = await startWeb();
