@@ -97,6 +97,7 @@ export function registerCalls(app: FastifyInstance, db: Database, config: Config
       if (!matches(peer)) continue;
       changed = true;
       room.peers.delete(peer.userId);
+      app.log.info({ reason }, 'Call participant removed');
       send(peer, { type: 'ended', reason });
       peer.socket.close(1008, reason);
     }
@@ -141,6 +142,7 @@ export function registerCalls(app: FastifyInstance, db: Database, config: Config
     }));
     if (!await checkAccess(room)) return;
     clearTimeout(room.timeout);
+    app.log.info({ count: grants.length }, 'Call media authorized');
     for (const { peer, token } of grants) send(peer, { type: 'media', epoch: room.epoch, url: kit.url, token });
   }
   async function process(room: Room, peer: Peer, message: Exclude<Command, { type: 'enter' }>) {
@@ -191,6 +193,7 @@ export function registerCalls(app: FastifyInstance, db: Database, config: Config
   app.get('/api/documents/:id/call/socket', { websocket: true }, (socket, request) => {
     const id = z.object({ id: z.uuid() }).parse(request.params).id;
     sockets.add(socket);
+    let stage = 'authentication';
     const nonce = randomUUID();
     let peer: Peer | undefined;
     let userId: string;
@@ -200,6 +203,7 @@ export function registerCalls(app: FastifyInstance, db: Database, config: Config
       checkOrigin(request, config);
       userId = (await currentUser(db, request)).id;
       await documentGrant(db, id, userId);
+      stage = 'challenge';
       socket.send(JSON.stringify({ type: 'challenge', nonce, userId }));
     })().catch(error => {
       app.log.warn({ code: error instanceof HttpError ? error.statusCode : 500 }, 'Call access denied');
@@ -210,6 +214,7 @@ export function registerCalls(app: FastifyInstance, db: Database, config: Config
         await auth;
         if (socket.readyState !== 1 || binary || raw.toString().length > 520_000) throw Error('Invalid message');
         const message = command.parse(JSON.parse(raw.toString()));
+        stage = message.type;
         const room = rooms.get(id);
         if (message.type !== 'enter') {
           if (!peer || room?.peers.get(userId) !== peer) throw Error('Not a participant');
@@ -222,6 +227,7 @@ export function registerCalls(app: FastifyInstance, db: Database, config: Config
         const grant = await documentGrant(db, id, userId);
         if (message.mode === 'start') requireWrite(grant.role);
         if ((message.mode === 'start') === !!room || room?.peers.has(userId)) throw Error('Call conflict');
+        stage = 'device registration';
         const device = await db.query(
           `INSERT INTO call_devices(id,user_id,public_key) VALUES($1,$2,$3)
            ON CONFLICT(id) DO UPDATE SET public_key=call_devices.public_key
@@ -234,15 +240,19 @@ export function registerCalls(app: FastifyInstance, db: Database, config: Config
         clearTimeout(deadline);
         active.peers.set(userId, peer);
         rooms.set(id, active);
+        stage = 'membership';
         if (await checkAccess(active)) await rotate(active);
-      } catch {
+      } catch (error) {
+        const code = error instanceof HttpError ? error.statusCode : (error as { code?: string }).code;
+        app.log.warn({ stage, code: typeof code === 'number' || /^[0-9A-Z_]{2,16}$/.test(code ?? '') ? code : undefined }, 'Call rejected');
         const active = rooms.get(id);
         if (active && peer && active.peers.get(userId) === peer)
           await remove(active, p => p === peer, 'REJECTED');
         else socket.close(1008, 'Call rejected');
       }
     }));
-    socket.on('close', () => {
+    socket.on('close', code => {
+      app.log.info({ stage, code, connected: !!peer }, 'Call disconnected');
       clearTimeout(deadline);
       sockets.delete(socket);
       void serial(id, async () => {
