@@ -64,7 +64,9 @@ export async function registerAssistant(app:FastifyInstance,db:Database,options:
    const missingRequiredEvidence=!general&&!editing&&!generating&&context.coverage.uncoveredChapters.length>0;
    const greeting=general&&/^(?:(?:xin )?chào(?: bạn| trợ lý)?|hi|hello)[!.?\s]*$/iu.test(body.request.normalize('NFC'));
    const counted=greeting?'Chào bạn! Bạn muốn hỏi gì về tài liệu đang mở?':general?checkPreviousWordCount(body.request,history):null;
-   const cellAnswer=tasks.length===1&&tasks[0]==='QUESTION_ANSWERING'&&effectiveScope==='document'&&!index.limited&&!missingRequiredEvidence?tableLookup(body.request,index.regions):undefined;
+   const previous=history.at(-1);
+   const clarify=previous?.answer.startsWith('Có nhiều ô phù hợp.')&&/^(?:bài|mục|chương|phần|bảng) +[0-9]+[.!? ]*$/iu.test(body.request);
+   const cellAnswer=tasks.length===1&&(tasks[0]==='QUESTION_ANSWERING'||clarify&&tasks[0]==='UNKNOWN')&&effectiveScope==='document'&&!index.limited&&!missingRequiredEvidence?tableLookup(clarify?previous!.request+' '+body.request:body.request,index.regions):undefined;
    const useProvider=!cellAnswer&&counted===null&&provider&&provider.available?.()!==false&&body.provider!=='local'&&(!provider.remote||body.consent)&&!missingRequiredEvidence&&!noMatch;
    if(cellAnswer){
     answer=cellAnswer.answer;citations=cellAnswer.evidence.map(r=>citation(r));
