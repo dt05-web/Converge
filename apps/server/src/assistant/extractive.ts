@@ -1,6 +1,15 @@
 import type { AssistantTask,AssistantFinding } from '@converge/shared';
 import { isDocumentOverview } from '@converge/shared';
 import { citation,terms,type ContextIndex,selectContext } from './context.js';
+import {foldQuery} from './query-language.js';
+
+export function missingBudgetEvidence(request:string,index:ContextIndex){
+ const query=foldQuery(request).replace(/[?.!]+$/u,'').trim();
+ if(index.limited||!index.regions.length||!/^(?:tai lieu|bao cao|van ban) (?:nay )?(?:co (?:neu|de cap(?: den)?|noi (?:den|ve)|ghi|cho biet) (?:ve )?)?(?:ngan sach|kinh phi)(?: cua du an)? (?:khong|khong vay|la bao nhieu|bao nhieu)$/u.test(query))return null;
+ const financial=/\b(?:ngan sach|kinh phi|chi phi|tong muc|von|dau tu|du toan|tai chinh|tien|vnd|dong|usd|trieu|ty|budget|funding|cost|expense|finance|gia tri|thanh tien)\b|[$₫€]/u;
+ if(index.regions.some(region=>financial.test(foldQuery(region.text+' '+region.headingPath.join(' ')))))return null;
+ return 'Mình không tìm thấy thông tin về ngân sách trong phần văn bản đã đọc.';
+}
 
 function describeDocument(regions:ContextIndex['regions']){
  const ordered=regions.slice().sort((a,b)=>a.from-b.from);

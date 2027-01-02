@@ -15,7 +15,7 @@ import { analyzeRegions,verifyAssistantProposal,validateGroundedAnswer } from '.
 import { createAssistantProvider,providerOutputSchema,ProviderVerificationFailure,type AssistantProvider,type AssistantProviderConfig } from './provider.js';
 import {editorSchema} from '../../../../packages/shared/src/editor-schema.js';
 import { planAssistantEdit } from '../../../../packages/shared/src/assistant-edit.js';
-import { extractiveRead } from './extractive.js';
+import { extractiveRead,missingBudgetEvidence } from './extractive.js';
 import {checkPreviousWordCount,proseTimeout} from './word-count.js';
 import {tableLookup} from './table-evidence.js';
 import {AssistantHistoryStore,historyId} from './history-store.js';
@@ -63,7 +63,7 @@ export async function registerAssistant(app:FastifyInstance,db:Database,options:
    const noMatch=!general&&!editing&&!generating&&effectiveScope==='related'&&context.regions.length===0;
    const missingRequiredEvidence=!general&&!editing&&!generating&&context.coverage.uncoveredChapters.length>0;
    const greeting=general&&/^(?:(?:xin )?chào(?: bạn| trợ lý)?|hi|hello)[!.?\s]*$/iu.test(body.request.normalize('NFC'));
-   const counted=greeting?'Chào bạn! Bạn muốn hỏi gì về tài liệu đang mở?':general?checkPreviousWordCount(body.request,history):null;
+   const counted=greeting?'Chào bạn! Bạn muốn hỏi gì về tài liệu đang mở?':general?checkPreviousWordCount(body.request,history):tasks.length===1&&tasks[0]==='QUESTION_ANSWERING'&&effectiveScope==='document'?missingBudgetEvidence(body.request,index):null;
    const previous=history.at(-1);
    const clarify=previous?.answer.startsWith('Có nhiều ô phù hợp.')&&/^(?:bài|mục|chương|phần|bảng) +[0-9]+[.!? ]*$/iu.test(body.request);
    const cellAnswer=tasks.length===1&&(tasks[0]==='QUESTION_ANSWERING'||clarify&&tasks[0]==='UNKNOWN')&&effectiveScope==='document'&&!index.limited&&!missingRequiredEvidence?tableLookup(clarify?previous!.request+' '+body.request:body.request,index.regions):undefined;

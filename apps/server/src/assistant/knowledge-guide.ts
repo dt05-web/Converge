@@ -24,6 +24,24 @@ export function knowledgeFeatures(request:string){
  ].map(pattern=>Number(pattern.test(text)));
 }
 
+export function concurrentEditExplanation(request:string){
+ const text=foldChat(request);
+ if(!/\b(?:hai|2) (?:nguoi|may|thiet bi|ban sao)\b/u.test(text)||!/\b(?:cung|dong thoi|song song)\b/u.test(text)||!/\b(?:vi sao|tai sao|nguyen nhan|giai thich|co the|ly do)\b/u.test(text))return null;
+ const change=text.match(/\b(?:sua|doi|thay|chinh)(?: so)? (\d{1,12}) (?:thanh|sang|bang) (\d{1,12})\b/u);
+ if(change){
+  const [,before,after]=change;
+  if(!before||!after||before.length!==after.length)return null;
+  const differences=[...before].flatMap((digit,i)=>digit===after[i]?[]:[i]);
+  if(differences.length!==1)return null;
+  const pos=differences[0]!,insert=after[pos]!;
+  const merged=after.slice(0,pos)+insert+after.slice(pos);
+  if((text.match(/\b\d+\b/gu)??[]).some(value=>![before,after,merged,'2'].includes(value)))return null;
+  return `Cả hai người đều sửa ${before} thành ${after}. Nếu mỗi người xóa chữ số ${before[pos]} và chèn ${insert} ở cùng vị trí, hệ thống có thể gộp cả hai lần chèn thành ${insert}${insert}. Khi đó kết quả là ${merged}. Muốn xác nhận nguyên nhân thực tế cần kiểm tra lịch sử thao tác.`;
+ }
+ if(!/\b(?:dong bo|hop nhat)\b/u.test(text)||!/\b(?:sai|y dinh|xung dot)\b/u.test(text)||/\d/u.test(text))return null;
+ return 'Hai bản sao có thể đồng bộ nhưng cùng chứa một kết quả sai ý định. Ví dụ, cả hai người cùng sửa 10 thành 15. Nếu mỗi người xóa 0 và chèn 5, hệ thống có thể giữ cả hai lần chèn ở cùng vị trí, tạo thành 155. Cần kiểm tra lịch sử thao tác để xác nhận nguyên nhân.';
+}
+
 export function knowledgeGuide(request:string){
  const text=foldChat(request);
  const features=knowledgeFeatures(request);

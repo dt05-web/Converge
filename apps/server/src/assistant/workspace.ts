@@ -1,4 +1,4 @@
-import {knowledgeExample} from './knowledge-guide.js';
+import {concurrentEditExplanation,knowledgeExample} from './knowledge-guide.js';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import {randomUUID} from 'node:crypto';
 import {z} from 'zod';
@@ -34,7 +34,7 @@ function localChatAnswer(request:string,modelAvailable:boolean):string|null{
  if(/^(?:(?:hay |ban )?giai thich (?:ve )?crdt(?: mot cach de hieu| de hieu| cho toi)?|crdt (?:la gi|hoat dong nhu the nao))(?: (?:giai thich )?bang (?:mot )?vi du(?: thuc te| hai nguoi cung sua mot tai lieu)?)?$/u.test(text)){
   return 'CRDT là cấu trúc dữ liệu giúp các bản sao đạt cùng trạng thái sau khi nhận đủ các cập nhật. Ví dụ, hai người cùng sửa 10 thành 15. Nếu hệ thống gộp hai thao tác chèn chữ số 5, cả hai có thể cùng thấy 155. Khi đó bản sao đã đồng bộ nhưng kết quả sai ý định. Cần cảnh báo để người dùng kiểm tra và quyết định cách sửa.';
  }
- const example=knowledgeExample(request);
+ const example=concurrentEditExplanation(request)??knowledgeExample(request);
  if(example)return example;
  if(modelAvailable)return null;
  if(/^(?:hay )?(?:goi y|lap|tao|viet|cho toi) (?:mot )?dan y (?:bao cao )?(?:khoa luan|do an)(?: tot nghiep)?$/u.test(text)){
