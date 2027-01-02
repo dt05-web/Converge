@@ -12,7 +12,8 @@ const signature = z.string().regex(/^[A-Za-z0-9_-]{86}$/);
 const payload = z.string().min(1).max(512_000).regex(/^[A-Za-z0-9_-]+$/);
 const epoch = z.number().int().positive();
 const command = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('enter'), mode: z.enum(['start','join']), deviceId: z.uuid(), key: publicKey, signature }),
+  z.object({ type: z.literal('enter'), mode: z.enum(['start','join']), deviceId: z.uuid(), key: publicKey, signature,
+    requiresP256: z.boolean().optional() }),
   z.object({ type: z.literal('package'), epoch, data: payload, signature }),
   z.object({ type: z.literal('welcome'), epoch, data: payload, signature }),
   z.object({ type: z.literal('ready'), epoch, confirmation: publicKey }),
@@ -22,7 +23,7 @@ const command = z.discriminatedUnion('type', [
 type Command = z.infer<typeof command>;
 type Peer = {
   socket: WebSocket; userId: string; session: string; deviceId: string; key: string;
-  expiresAt: number; lastPong: number; package?: { data: string; signature: string }; confirmation?: string;
+  expiresAt: number; lastPong: number; requiresP256: boolean; package?: { data: string; signature: string }; confirmation?: string;
 };
 type Room = {
   id: string; documentId: string; starter: string; peers: Map<string, Peer>;
@@ -71,7 +72,7 @@ export function registerCalls(app: FastifyInstance, db: Database, config: Config
     room.media = undefined;
     room.welcome = false;
     room.epoch++;
-    const roster = [...room.peers.values()].map(({ userId, deviceId, key }) => ({ userId, deviceId, key }));
+    const roster = [...room.peers.values()].map(({ userId, deviceId, key, requiresP256 }) => ({ userId, deviceId, key, requiresP256 }));
     for (const peer of room.peers.values()) {
       peer.package = undefined;
       peer.confirmation = undefined;
@@ -221,7 +222,9 @@ export function registerCalls(app: FastifyInstance, db: Database, config: Config
           if (await checkAccess(room)) await process(room, peer, message);
           return;
         }
-        if (peer || !validSignature(message.key, ['converge-device-v1', nonce, userId, id, message.deviceId, message.mode], message.signature))
+        const challenge: unknown[] = ['converge-device-v1', nonce, userId, id, message.deviceId, message.mode];
+        if (message.requiresP256 !== undefined) challenge.push(message.requiresP256);
+        if (peer || !validSignature(message.key, challenge, message.signature))
           throw Error('Invalid device');
         if ((await currentUser(db, request)).id !== userId) throw Error('Invalid session');
         const grant = await documentGrant(db, id, userId);
@@ -236,7 +239,7 @@ export function registerCalls(app: FastifyInstance, db: Database, config: Config
         if (!device.rows.length || socket.readyState !== 1) throw Error('Device mismatch');
         const active: Room = room ?? { id: randomUUID(), documentId: id, starter: userId, epoch: 0, peers: new Map(), welcome: false };
         peer = { socket, userId, session: hashToken(request.cookies[sessionCookie]!), deviceId: message.deviceId,
-          key: message.key, expiresAt: grant.expiresAt, lastPong: Date.now() };
+          key: message.key, requiresP256: message.requiresP256 ?? false, expiresAt: grant.expiresAt, lastPong: Date.now() };
         clearTimeout(deadline);
         active.peers.set(userId, peer);
         rooms.set(id, active);

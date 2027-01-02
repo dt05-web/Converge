@@ -25,7 +25,11 @@ const errors: Record<string, string> = {
   KEY_TIMEOUT: 'Quá thời gian thiết lập mã hóa. Hãy thử lại.',
   MEDIA_FAILED: 'Kết nối âm thanh hoặc hình ảnh bị gián đoạn. Hãy tham gia lại.',
   DISCONNECTED: 'Không thể kết nối cuộc gọi. Hãy kiểm tra quyền truy cập và thử lại.',
-  CALL_FAILED: 'Không thể thiết lập cuộc gọi mã hóa. Hãy thử lại.'
+  DEVICE_SIGNATURE: 'Không thể xác thực chữ ký của thiết bị.',
+  MLS_PACKAGE: 'Không thể tạo gói khóa cho cuộc gọi.',
+  MLS_GROUP: 'Không thể thiết lập nhóm mã hóa.',
+  MLS_JOIN: 'Không thể xác nhận khóa mã hóa của phòng.',
+  MEDIA_SETUP: 'Không thể kết nối âm thanh và video đã mã hóa.'
 };
 
 function Media({ track }: { track: RemoteTrack }) {

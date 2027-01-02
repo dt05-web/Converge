@@ -3,7 +3,7 @@ import * as mls from 'ts-mls';
 import { ed25519 } from '@noble/curves/ed25519.js';
 export { callStatus } from './call-status';
 
-type Member = { userId: string; deviceId: string; key: string };
+type Member = { userId: string; deviceId: string; key: string; requiresP256?: boolean };
 type Signed = { data: string; signature: string };
 type Event =
   | { type: 'challenge'; nonce: string; userId: string }
@@ -25,8 +25,17 @@ function identity(credential: mls.Credential) {
 }
 
 const suiteName = 'MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519';
+const compatibilitySuite = 'MLS_128_DHKEMP256_AES128GCM_SHA256_P256';
 
 export async function createCallDevice() {
+  const suite = await mls.getCiphersuiteImpl(suiteName);
+  const requiresP256 = await suite.hpke.generateKeyPair().then(async pair => {
+    // Some WebKit versions can generate X25519 keys but cannot import them.
+    const raw = await suite.hpke.exportPrivateKey(pair.privateKey);
+    try { await suite.hpke.importPrivateKey(raw); }
+    finally { raw.fill(0); }
+    return false;
+  }).catch(() => true);
   const keys = await crypto.subtle.generateKey('Ed25519', false, ['sign','verify']).catch(error => {
     if (error.name !== 'NotSupportedError') throw error;
     return undefined;
@@ -36,14 +45,14 @@ export async function createCallDevice() {
     // and MLS suite identical and use the same implementation for both signatures.
     const { secretKey, publicKey } = ed25519.keygen();
     return {
-      id: crypto.randomUUID(), key: encode(publicKey), native: false,
+      id: crypto.randomUUID(), key: encode(publicKey), native: false, requiresP256,
       async sign(message: unknown[]) { return encode(ed25519.sign(bytes(message), secretKey)); },
       dispose() { secretKey.fill(0); }
     };
   }
   const key = encode(new Uint8Array(await crypto.subtle.exportKey('raw', keys.publicKey)));
   return {
-    id: crypto.randomUUID(), key, native: true,
+    id: crypto.randomUUID(), key, native: true, requiresP256,
     async sign(message: unknown[]) {
       return encode(new Uint8Array(await crypto.subtle.sign('Ed25519', keys.privateKey, bytes(message))));
     }
@@ -51,8 +60,8 @@ export async function createCallDevice() {
 }
 type Device = Awaited<ReturnType<typeof createCallDevice>>;
 
-async function verify(member: Member, message: unknown[], signature: string, suite: mls.MlsContext['cipherSuite']) {
-  if (!await suite.signature.verify(decode(member.key), bytes(message), decode(signature)))
+function verify(member: Member, message: unknown[], signature: string) {
+  if (!ed25519.verify(decode(signature), bytes(message), decode(member.key), { zip215: false }))
     throw Error('Chữ ký thiết bị không hợp lệ.');
 }
 
@@ -61,8 +70,9 @@ async function newEpoch(event: Extract<Event, { type: 'rotate' }>, device: Devic
   const own = roster.find(p => p.deviceId === device.id);
   if (!own || own.key !== device.key || new Set(roster.map(p => p.deviceId)).size !== roster.length)
     throw Error('Danh sách thiết bị không hợp lệ.');
-  const suite = await mls.getCiphersuiteImpl(suiteName);
-  if (!device.native) {
+  const useP256 = roster.some(member => member.requiresP256);
+  const suite = await mls.getCiphersuiteImpl(useP256 ? compatibilitySuite : suiteName);
+  if (!useP256 && !device.native) {
     suite.signature = {
       async keygen() {
         const { secretKey, publicKey } = ed25519.keygen();
@@ -105,7 +115,7 @@ async function newEpoch(event: Extract<Event, { type: 'rotate' }>, device: Devic
       for (const [index, item] of packages.entries()) {
         const member = roster[index];
         if (member.deviceId !== item.deviceId) throw Error('Invalid roster');
-        await verify(member, signed('package', item.data), item.signature, suite);
+        verify(member, signed('package', item.data), item.signature);
         const message = mls.decode(mls.mlsMessageDecoder, decode(item.data));
         if (message?.wireformat !== mls.wireformats.mls_key_package) throw Error('Invalid package');
         const leaf = message.keyPackage.leafNode;
@@ -128,7 +138,7 @@ async function newEpoch(event: Extract<Event, { type: 'rotate' }>, device: Devic
       return { type: 'welcome', epoch, data, signature: await device.sign(signed('welcome', data)) };
     },
     async accept(welcome: Signed) {
-      await verify(roster[0], signed('welcome', welcome.data), welcome.signature, suite);
+      verify(roster[0], signed('welcome', welcome.data), welcome.signature);
       if (!state) {
         const message = mls.decode(mls.mlsMessageDecoder, decode(welcome.data));
         if (message?.wireformat !== mls.wireformats.mls_welcome) throw Error('Invalid welcome');
@@ -204,6 +214,10 @@ export function openDocumentCall(options: {
   window.addEventListener('offline', offline);
   const send = (value: unknown) => socket.send(JSON.stringify(value));
   socket.onclose = () => close('DISCONNECTED');
+  const failedStep = {
+    challenge: 'DEVICE_SIGNATURE', rotate: 'MLS_PACKAGE', packages: 'MLS_GROUP',
+    welcome: 'MLS_JOIN', media: 'MEDIA_SETUP'
+  };
   socket.onmessage = ({ data }) => {
     const event: Event = JSON.parse(data);
     if (event.type === 'ended') return close(event.reason);
@@ -216,8 +230,8 @@ export function openDocumentCall(options: {
     pending = pending.then(async () => {
       if (closed || current !== generation) return;
       if (event.type === 'challenge') {
-        const signature = await device.sign(['converge-device-v1', event.nonce, event.userId, documentId, device.id, mode]);
-        send({ type: 'enter', mode, deviceId: device.id, key: device.key, signature });
+        const signature = await device.sign(['converge-device-v1', event.nonce, event.userId, documentId, device.id, mode, device.requiresP256]);
+        send({ type: 'enter', mode, deviceId: device.id, key: device.key, requiresP256: device.requiresP256, signature });
       } else if (event.type === 'rotate') {
         const next = await newEpoch(event, device);
         const packet = await next.package();
@@ -254,7 +268,7 @@ export function openDocumentCall(options: {
           if (current === generation) options.onRoom?.(active);
         }
       }
-    }).catch(() => { if (current === generation) close('CALL_FAILED'); });
+    }).catch(() => { if (current === generation) close(failedStep[event.type]); });
   };
   async function publish(active: Room, track: MediaStreamTrack) {
     const copy = track.clone();
