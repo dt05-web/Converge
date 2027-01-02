@@ -25,14 +25,19 @@ export function knowledgeFeatures(request:string){
 }
 
 export function knowledgeGuide(request:string){
+ const text=foldChat(request);
  const features=knowledgeFeatures(request);
- if(!features.some(Boolean))return '';
+ const sync=/\b(?:dong bo|hoi tu|hop nhat)\b/u.test(text)&&/\b(?:y dinh|cung luc|dong thoi|ban sao|xung dot|cung sua)\b/u.test(text);
+ if(!features.some(Boolean)&&!sync)return '';
  const selected=Object.entries(weights).filter(([name,row])=>{
+  if(name==='crdt'&&sync)return true;
   const score=features.reduce((sum,value,i)=>sum+value*row[i]!,row[features.length]!);
-  if(name==='crdt'&&!features[0]&&!/tai lieu|ban sao|dong bo|chinh sua|cung sua/u.test(foldChat(request)))return false;
+  if(name==='crdt'&&!features[0]&&!/tai lieu|ban sao|dong bo|chinh sua|cung sua/u.test(text))return false;
   return score>0;
  });
- return selected.map(([name])=>guides[name as keyof typeof guides]).join('\n');
+ const evidence=selected.map(([name])=>guides[name as keyof typeof guides]);
+ if(sync)evidence.unshift('Đồng bộ không đòi hỏi các thiết bị cập nhật cùng lúc. Phân biệt thời điểm nhận cập nhật, trạng thái hội tụ và ý định của người sửa. Dùng ví dụ hai người sửa cùng một số để minh họa.');
+ return evidence.join('\n');
 }
 
 const examples:Record<string,string>={
