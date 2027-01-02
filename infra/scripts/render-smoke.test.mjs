@@ -39,6 +39,20 @@ test('Render gateway serves the editor and persists colors', { timeout: 90000 },
   const call = '/api' + path + '/call';
   assert.equal((await fetch(origin + call)).status, 401);
   assert.equal((await page.request.get(call)).status(), 200);
+  const mobile = await browser.newPage({ baseURL: origin, viewport: { width: 390, height: 844 },
+    storageState: await page.context().storageState() });
+  await mobile.addInitScript(() => {
+    for (const method of ['showPopover', 'hidePopover'])
+      Object.defineProperty(HTMLElement.prototype, method, { value: undefined, configurable: true });
+  });
+  await mobile.goto('/');
+  const avatar = mobile.locator('.account-avatar-trigger');
+  await expect(avatar).toBeVisible();
+  await avatar.click();
+  await expect(mobile.locator('.account-menu')).toBeVisible();
+  await mobile.keyboard.press('Escape');
+  await expect(mobile.locator('.account-menu')).toBeHidden();
+  await mobile.close();
   await page.goto(path);
   const prose = page.locator('.document-prose');
   await expect(prose).toBeEditable({ timeout: 15000 });
