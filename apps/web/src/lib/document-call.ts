@@ -27,15 +27,25 @@ function identity(credential: mls.Credential) {
 const suiteName = 'MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519';
 const compatibilitySuite = 'MLS_128_DHKEMP256_AES128GCM_SHA256_P256';
 
+async function supportsX25519() {
+  const { hpke } = await mls.getCiphersuiteImpl(suiteName);
+  // Test the same serialized recipient key and HPKE operations used by MLS Welcome.
+  const pair = await hpke.generateKeyPair();
+  const raw = await hpke.exportPrivateKey(pair.privateKey);
+  try {
+    const recipient = await hpke.importPrivateKey(raw);
+    const info = encoder.encode('Converge HPKE check');
+    const probe = crypto.getRandomValues(new Uint8Array(32));
+    const { enc, ct } = await hpke.seal(pair.publicKey, probe, info);
+    const opened = await hpke.open(recipient, enc, ct, info);
+    return opened.length === probe.length && opened.every((byte, index) => byte === probe[index]);
+  } finally {
+    raw.fill(0);
+  }
+}
+
 export async function createCallDevice() {
-  const suite = await mls.getCiphersuiteImpl(suiteName);
-  const requiresP256 = await suite.hpke.generateKeyPair().then(async pair => {
-    // Some WebKit versions can generate X25519 keys but cannot import them.
-    const raw = await suite.hpke.exportPrivateKey(pair.privateKey);
-    try { await suite.hpke.importPrivateKey(raw); }
-    finally { raw.fill(0); }
-    return false;
-  }).catch(() => true);
+  const requiresP256 = !(await supportsX25519().catch(() => false));
   const keys = await crypto.subtle.generateKey('Ed25519', false, ['sign','verify']).catch(error => {
     if (error.name !== 'NotSupportedError') throw error;
     return undefined;
@@ -137,20 +147,26 @@ async function newEpoch(event: Extract<Event, { type: 'rotate' }>, device: Devic
       }
       return { type: 'welcome', epoch, data, signature: await device.sign(signed('welcome', data)) };
     },
-    async accept(welcome: Signed) {
+    async accept(welcome: Signed, step: (reason: string) => void) {
+      step('MLS_SIGNATURE');
       verify(roster[0], signed('welcome', welcome.data), welcome.signature);
       if (!state) {
+        step('MLS_WELCOME');
         const message = mls.decode(mls.mlsMessageDecoder, decode(welcome.data));
         if (message?.wireformat !== mls.wireformats.mls_welcome) throw Error('Invalid welcome');
+        step(useP256 ? 'MLS_JOIN_P256' : 'MLS_JOIN_X25519');
         state = await mls.joinGroup({ context, welcome: message.welcome, keyPackage: local.publicPackage, privateKeys: local.privatePackage });
       }
+      step('MLS_MEMBERS');
       const members = mls.getGroupMembers(state);
       if (encode(state.groupContext.groupId) !== encode(groupId) || members.length !== roster.length ||
           new Set(members.map(leaf => identity(leaf.credential))).size !== roster.length ||
           members.some(leaf => pins.get(identity(leaf.credential)) !== encode(leaf.signaturePublicKey))) throw Error('Invalid group');
+      step('MLS_EXPORT');
       const secret = state.keySchedule.exporterSecret;
       const media = await mls.mlsExporter(secret, 'Converge LiveKit media v1', groupId, 32, suite);
       const confirmation = await mls.mlsExporter(secret, 'Converge confirmation v1', groupId, 32, suite);
+      step('MEDIA_KEY');
       const keys = new ExternalE2EEKeyProvider();
       try { await keys.setKey(mls.bytesToArrayBuffer(media)); }
       finally { media.fill(0); }
@@ -216,7 +232,7 @@ export function openDocumentCall(options: {
   socket.onclose = () => close('DISCONNECTED');
   const failedStep = {
     challenge: 'DEVICE_SIGNATURE', rotate: 'MLS_PACKAGE', packages: 'MLS_GROUP',
-    welcome: 'MLS_JOIN', media: 'MEDIA_SETUP'
+    welcome: 'MLS_WELCOME', media: 'MEDIA_SETUP'
   };
   socket.onmessage = ({ data }) => {
     const event: Event = JSON.parse(data);
@@ -227,6 +243,7 @@ export function openDocumentCall(options: {
       options.onRoster?.(event.roster);
     }
     const current = generation;
+    let failure = failedStep[event.type];
     pending = pending.then(async () => {
       if (closed || current !== generation) return;
       if (event.type === 'challenge') {
@@ -243,7 +260,7 @@ export function openDocumentCall(options: {
           const welcome = await epoch.welcome(event.packages);
           if (welcome && current === generation) send(welcome);
         } else if (event.type === 'welcome') {
-          const result = await epoch.accept(event);
+          const result = await epoch.accept(event, reason => { failure = reason; });
           if (current !== generation) return;
           keys = result.keys;
           send({ type: 'ready', epoch: event.epoch, confirmation: result.confirmation });
@@ -268,7 +285,7 @@ export function openDocumentCall(options: {
           if (current === generation) options.onRoom?.(active);
         }
       }
-    }).catch(() => { if (current === generation) close(failedStep[event.type]); });
+    }).catch(() => { if (current === generation) close(failure); });
   };
   async function publish(active: Room, track: MediaStreamTrack) {
     const copy = track.clone();

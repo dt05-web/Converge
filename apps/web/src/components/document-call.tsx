@@ -28,7 +28,13 @@ const errors: Record<string, string> = {
   DEVICE_SIGNATURE: 'Không thể xác thực chữ ký của thiết bị.',
   MLS_PACKAGE: 'Không thể tạo gói khóa cho cuộc gọi.',
   MLS_GROUP: 'Không thể thiết lập nhóm mã hóa.',
-  MLS_JOIN: 'Không thể xác nhận khóa mã hóa của phòng.',
+  MLS_SIGNATURE: 'Không thể xác minh chữ ký của thiết bị tạo phòng.',
+  MLS_WELCOME: 'Không thể đọc lời mời vào phòng mã hóa.',
+  MLS_JOIN_P256: 'Không thể xác nhận khóa phòng bằng MLS (P-256).',
+  MLS_JOIN_X25519: 'Không thể xác nhận khóa phòng bằng MLS (X25519).',
+  MLS_MEMBERS: 'Không thể xác minh danh sách thiết bị trong phòng mã hóa.',
+  MLS_EXPORT: 'Không thể tạo khóa âm thanh và video từ khóa phòng.',
+  MEDIA_KEY: 'Trình duyệt không thể nạp khóa mã hóa vào LiveKit.',
   MEDIA_SETUP: 'Không thể kết nối âm thanh và video đã mã hóa.'
 };
 
