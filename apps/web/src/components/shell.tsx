@@ -26,9 +26,40 @@ export function Shell({ user: initialUser, children, documentTitle, directory }:
   const [account,setAccount]=useState<"profile"|"password"|null>(null);
   const [accountOpen,setAccountOpen]=useState(false);
   const accountMenu=useRef<HTMLDivElement>(null);
-  function showAccount(event:React.MouseEvent<HTMLButtonElement>){const menu=accountMenu.current;if(!menu)return;if(menu.matches(":popover-open")){menu.hidePopover();return;}const box=event.currentTarget.getBoundingClientRect();menu.showPopover();const width=menu.offsetWidth,height=menu.offsetHeight;menu.style.left=Math.max(8,Math.min(box.right-width,window.innerWidth-width-8))+"px";menu.style.top=Math.max(8,Math.min(box.top-height-6>=8?box.top-height-6:box.bottom+6,window.innerHeight-height-8))+"px";}
-  function openAccount(kind:"profile"|"password"){accountMenu.current?.hidePopover();setSidebarOpen(false);setAccount(kind);}
-  useEffect(()=>{accountMenu.current?.hidePopover();},[pathname]);
+  function closeAccountMenu(){
+    accountMenu.current?.hidePopover?.();
+    setAccountOpen(false);
+  }
+  function showAccount(event:React.MouseEvent<HTMLButtonElement>){
+    const menu=accountMenu.current;
+    if(!menu)return;
+    if(accountOpen){closeAccountMenu();return;}
+    const box=event.currentTarget.getBoundingClientRect();
+    if(menu.showPopover)menu.showPopover();
+    else {
+      menu.removeAttribute('popover');
+      menu.style.display='grid';
+      setAccountOpen(true);
+    }
+    const width=menu.offsetWidth,height=menu.offsetHeight;
+    menu.style.left=Math.max(8,Math.min(box.right-width,window.innerWidth-width-8))+"px";
+    menu.style.top=Math.max(8,Math.min(box.top-height-6>=8?box.top-height-6:box.bottom+6,window.innerHeight-height-8))+"px";
+  }
+  function openAccount(kind:"profile"|"password"){closeAccountMenu();setSidebarOpen(false);setAccount(kind);}
+  useEffect(()=>{closeAccountMenu();},[pathname]);
+  useEffect(()=>{
+    const menu=accountMenu.current;
+    if(!menu||typeof menu.showPopover==='function')return;
+    menu.style.display=accountOpen?'grid':'none';
+    if(!accountOpen)return;
+    const outside=(event:PointerEvent)=>{
+      if(event.target instanceof Element&&!menu.contains(event.target)&&!event.target.closest('.account-avatar-trigger'))closeAccountMenu();
+    };
+    const escape=(event:KeyboardEvent)=>{if(event.key==='Escape')closeAccountMenu();};
+    document.addEventListener('pointerdown',outside);
+    document.addEventListener('keydown',escape);
+    return ()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape);};
+  },[accountOpen]);
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const sidebar = useRef<HTMLElement>(null);
@@ -64,7 +95,7 @@ export function Shell({ user: initialUser, children, documentTitle, directory }:
       <div className="account-menu-identity"><strong>{user.name}</strong><small>{user.email}</small></div>
       <button type="button" onClick={()=>openAccount("profile")}><UserRound size={16}/>Thông tin cá nhân</button>
       <button type="button" onClick={()=>openAccount("password")}><LockKeyhole size={16}/>Đổi mật khẩu</button>
-      <hr/><button type="button" className="account-logout" onClick={()=>{accountMenu.current?.hidePopover();void logout();}}><LogOut size={16}/>Đăng xuất</button>
+      <hr/><button type="button" className="account-logout" onClick={()=>{closeAccountMenu();void logout();}}><LogOut size={16}/>Đăng xuất</button>
     </div>
     {account&&<AccountSettings key={account} user={user} initial={account} onClose={()=>setAccount(null)} onUpdated={setUser}/>}
 

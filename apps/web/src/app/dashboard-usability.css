@@ -185,6 +185,7 @@
  .account-avatar-trigger {border:0;cursor:pointer;}
  .account-menu {position:fixed;inset:auto;margin:0;width:250px;max-width:calc(100vw - 16px);padding:6px;background:white;border:1px solid #dce5e0;border-radius:9px;box-shadow:0 5px 20px #203a3026;color:#273e34;}
  .account-menu:popover-open {display:grid;gap:2px;}
+ .account-menu:not([popover]) {z-index:90;gap:2px;}
  .account-menu-identity {display:grid;gap:3px;padding:10px;overflow-wrap:anywhere;border-bottom:1px solid #e4ebe7;margin-bottom:4px;}
  .account-menu-identity small{font-size:12px;color:#64766d;}
  .account-menu button{display:flex;align-items:center;gap:10px;min-height:38px;padding:8px 10px;border:0;background:white;border-radius:5px;color:inherit;font-size:13px;text-align:left;}
