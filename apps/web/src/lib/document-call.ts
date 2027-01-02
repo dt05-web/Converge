@@ -1,5 +1,6 @@
 import { ExternalE2EEKeyProvider, Room, RoomEvent, Track } from 'livekit-client';
 import * as mls from 'ts-mls';
+import { ed25519 } from '@noble/curves/ed25519.js';
 export { callStatus } from './call-status';
 
 type Member = { userId: string; deviceId: string; key: string };
@@ -23,11 +24,26 @@ function identity(credential: mls.Credential) {
     ? decoder.decode(credential.identity) : '';
 }
 
+const suiteName = 'MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519';
+
 export async function createCallDevice() {
-  const keys = await crypto.subtle.generateKey('Ed25519', false, ['sign','verify']);
+  const keys = await crypto.subtle.generateKey('Ed25519', false, ['sign','verify']).catch(error => {
+    if (error.name !== 'NotSupportedError') throw error;
+    return undefined;
+  });
+  if (!keys) {
+    // Older WebKit provides WebCrypto but lacks Ed25519. Keep the wire format
+    // and MLS suite identical and use the same implementation for both signatures.
+    const { secretKey, publicKey } = ed25519.keygen();
+    return {
+      id: crypto.randomUUID(), key: encode(publicKey), native: false,
+      async sign(message: unknown[]) { return encode(ed25519.sign(bytes(message), secretKey)); },
+      dispose() { secretKey.fill(0); }
+    };
+  }
   const key = encode(new Uint8Array(await crypto.subtle.exportKey('raw', keys.publicKey)));
   return {
-    id: crypto.randomUUID(), key,
+    id: crypto.randomUUID(), key, native: true,
     async sign(message: unknown[]) {
       return encode(new Uint8Array(await crypto.subtle.sign('Ed25519', keys.privateKey, bytes(message))));
     }
@@ -35,9 +51,8 @@ export async function createCallDevice() {
 }
 type Device = Awaited<ReturnType<typeof createCallDevice>>;
 
-async function verify(member: Member, message: unknown[], signature: string) {
-  const key = await crypto.subtle.importKey('raw', mls.toBufferSource(decode(member.key)), 'Ed25519', false, ['verify']);
-  if (!await crypto.subtle.verify('Ed25519', key, mls.toBufferSource(decode(signature)), bytes(message)))
+async function verify(member: Member, message: unknown[], signature: string, suite: mls.MlsContext['cipherSuite']) {
+  if (!await suite.signature.verify(decode(member.key), bytes(message), decode(signature)))
     throw Error('Chữ ký thiết bị không hợp lệ.');
 }
 
@@ -46,7 +61,17 @@ async function newEpoch(event: Extract<Event, { type: 'rotate' }>, device: Devic
   const own = roster.find(p => p.deviceId === device.id);
   if (!own || own.key !== device.key || new Set(roster.map(p => p.deviceId)).size !== roster.length)
     throw Error('Danh sách thiết bị không hợp lệ.');
-  const suite = await mls.getCiphersuiteImpl('MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519');
+  const suite = await mls.getCiphersuiteImpl(suiteName);
+  if (!device.native) {
+    suite.signature = {
+      async keygen() {
+        const { secretKey, publicKey } = ed25519.keygen();
+        return { signKey: secretKey, publicKey };
+      },
+      async sign(key, data) { return ed25519.sign(data, key); },
+      async verify(key, data, signature) { return ed25519.verify(signature, data, key, { zip215: false }); }
+    };
+  }
   const groupId = bytes(['converge-call-v1', id, epoch]);
   const local = await mls.generateKeyPackage({
     credential: { credentialType: mls.defaultCredentialTypes.basic, identity: encoder.encode(device.id) },
@@ -80,7 +105,7 @@ async function newEpoch(event: Extract<Event, { type: 'rotate' }>, device: Devic
       for (const [index, item] of packages.entries()) {
         const member = roster[index];
         if (member.deviceId !== item.deviceId) throw Error('Invalid roster');
-        await verify(member, signed('package', item.data), item.signature);
+        await verify(member, signed('package', item.data), item.signature, suite);
         const message = mls.decode(mls.mlsMessageDecoder, decode(item.data));
         if (message?.wireformat !== mls.wireformats.mls_key_package) throw Error('Invalid package');
         const leaf = message.keyPackage.leafNode;
@@ -103,7 +128,7 @@ async function newEpoch(event: Extract<Event, { type: 'rotate' }>, device: Devic
       return { type: 'welcome', epoch, data, signature: await device.sign(signed('welcome', data)) };
     },
     async accept(welcome: Signed) {
-      await verify(roster[0], signed('welcome', welcome.data), welcome.signature);
+      await verify(roster[0], signed('welcome', welcome.data), welcome.signature, suite);
       if (!state) {
         const message = mls.decode(mls.mlsMessageDecoder, decode(welcome.data));
         if (message?.wireformat !== mls.wireformats.mls_welcome) throw Error('Invalid welcome');
@@ -170,6 +195,7 @@ export function openDocumentCall(options: {
     closed = true;
     pause();
     socket.close();
+    device.dispose?.();
     for (const track of tracks) track.stop();
     window.removeEventListener('offline', offline);
     options.onEnded?.(reason);

@@ -234,13 +234,17 @@ export function DocumentCall({ documentId, user, members, owner }: Props) {
       setError('Trình duyệt này không hỗ trợ cuộc gọi mã hóa. Hãy dùng trình duyệt khác.');
       return;
     }
+    if (!('RTCRtpScriptTransform' in window) && !('createEncodedStreams' in RTCRtpSender.prototype)) {
+      setError('Trình duyệt chưa hỗ trợ mã hóa âm thanh và video. Hãy cập nhật iOS hoặc dùng thiết bị khác.');
+      return;
+    }
     const request = generation.current;
     setError('');
     setBusy(true);
     try {
       const { createCallDevice, openDocumentCall } = await import('@/lib/document-call');
       const device = await createCallDevice();
-      if (request !== generation.current) return;
+      if (request !== generation.current) { device.dispose?.(); return; }
       const mode = status.callId ? 'join' : 'start';
       setCanEnd(mode === 'start');
       call.current = openDocumentCall({
